@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Balasi | ବଳାସି - Aseema bala</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Odia:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Odia', sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .odia-text {
+      font-family: 'Noto Sans Odia', 'Plus Jakarta Sans', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .app-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #FFFBF7;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <div class="app-shell" id="app">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-orange-700 via-orange-600 to-amber-600 text-white px-4 pt-3.5 pb-3 shadow-md">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner">
+            <span class="text-xl font-bold tracking-tight odia-text">ବ</span>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <h1 class="text-lg font-bold tracking-tight leading-none">Balasi</h1>
+              <span class="text-sm font-semibold text-amber-200 odia-text">| ବଳାସି</span>
+            </div>
+            <p class="text-[11px] text-orange-100 font-medium tracking-wide mt-0.5" id="header-tagline">Aseema bala • ଅସୀମ ବଳ</p>
+          </div>
+        </div>
+
+        <!-- Bilingual Toggle -->
+        <button onclick="toggleLanguage()" class="flex items-center bg-black/25 hover:bg-black/35 border border-white/25 rounded-full p-0.5 transition cursor-pointer" aria-label="Switch Language">
+          <span id="lang-en-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white text-orange-700 shadow-sm transition-all">EN</span>
+          <span id="lang-or-pill" class="px-2.5 py-1 rounded-full text-xs font-bold text-white odia-text transition-all">ଓଡ଼ିଆ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Banner -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90%]">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">Saved successfully!</span>
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
+      <!-- Dynamic Content Injected Here -->
+    </main>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-box" class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto shadow-2xl animate-fade">
+        <!-- Dynamic Modal Content -->
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-orange-100 px-1 py-1.5 z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+      <div class="grid grid-cols-6 gap-0.5 text-center" id="bottom-nav">
+        <!-- Nav Items Injected Here -->
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // --- STATE & TRANSLATIONS ---
+    let lang = 'en'; // 'en' or 'or'
+    let activeTab = 'home';
+    let selectedCalDate = 17;
+
+    const i18n = {
+      en: {
+        tagline: "Aseema bala • Endless Strength",
+        navHome: "Home",
+        navMembers: "Members",
+        navEvents: "Events",
+        navScholar: "Grants",
+        navMatrimony: "Matrimony",
+        navMediation: "Mediation",
+        welcomeTitle: "Welcome to Balasi",
+        welcomeSub: "United by heritage, empowered by Aseema bala. Access community services, directory, matrimony & support.",
+        quickServices: "Community Services",
+        viewAll: "View All",
+        todayPanjika: "Today's Odia Panjika",
+        dailyNews: "Daily Odia News",
+        upcomingHighlight: "Upcoming Gathering",
+        rsvpBtn: "RSVP Now",
+        rsvpedBtn: "Attending ✓",
+        membersTitle: "Member Directory",
+        registerMemberBtn: "+ Register Member",
+        searchPlaceholder: "Search by name, village, or city...",
+        allBlood: "All Blood Groups",
+        verifiedBadge: "Verified",
+        eventsTitle: "Events & Gatherings",
+        addEventBtn: "+ Post Event",
+        scholarTitle: "Education & Scholarships",
+        scholarSub: "Financial grants & merit awards for Balasi students.",
+        applyScholarBtn: "Apply for Scholarship",
+        trackScholar: "Recent Applications",
+        matrimonyTitle: "Balasi Matrimony",
+        matrimonySub: "Verified community proposals with family privacy protection.",
+        postBiodataBtn: "+ Add Biodata",
+        allGender: "All Profiles",
+        brides: "Brides",
+        grooms: "Grooms",
+        expressInterest: "Express Interest",
+        interestSent: "Interest Sent ✓",
+        privacyNote: "Contact details shared only after mutual family consent.",
+        mediationTitle: "Dispute Resolution & Support",
+        mediationSub: "Confidential guidance & mediation by senior Balasi elders.",
+        newCaseBtn: "Submit Confidential Request",
+        trackCaseTitle: "Check Case Status",
+        trackPlaceholder: "Enter Case ID (e.g., BL-2026-04)",
+        checkBtn: "Check",
+        confidentialGuarantee: "100% Private: Visible only to the 3-member Nyaya Committee.",
+        businessTitle: "Business Directory",
+        businessSub: "Support Balasi entrepreneurs, shops & local services.",
+        addBusinessBtn: "+ List Business",
+        allCategories: "All Categories",
+        allSubcategories: "All Subcategories",
+        allLocations: "All Cities",
+        callNow: "Call",
+        whatsappNow: "WhatsApp",
+        calendarTitle: "Odia Calendar & Panjika",
+        calendarSub: "Tithi, Sankranti, Ekadashi & auspicious marriage dates.",
+        newsTitle: "Daily Odia News",
+        newsSub: "Odisha headlines, community updates & agriculture alerts.",
+        addNewsBtn: "+ Post News",
+        allNewsCat: "All News",
+        readMore: "Read Full",
+        portalsTitle: "Major Odia News Portals"
+      },
+      or: {
+        tagline: "ଅସୀମ ବଳ • ଏକତା ଓ ପ୍ରଗତି",
+        navHome: "ମୂଳପୃଷ୍ଠା",
+        navMembers: "ସଦସ୍ୟ",
+        navEvents: "କାର୍ଯ୍ୟକ୍ରମ",
+        navScholar: "ବୃତ୍ତି",
+        navMatrimony: "ବିବାହ",
+        navMediation: "ସମାଧାନ",
+        welcomeTitle: "ବଳାସି ସମାଜକୁ ସ୍ୱାଗତ",
+        welcomeSub: "ଅସୀମ ବଳର ସଂକଳ୍ପ ସହ ଆମ ସମାଜର ପଞ୍ଜୀକରଣ, କାର୍ଯ୍ୟକ୍ରମ, ଶିକ୍ଷା ବୃତ୍ତି, ବିବାହ ପ୍ରସ୍ତାବ ଓ ପାରିବାରିକ ସମାଧାନ।",
+        quickServices: "ସମାଜ ସେବା ସମୂହ",
+        viewAll: "ସବୁ ଦେଖନ୍ତୁ",
+        todayPanjika: "ଆଜିର ଓଡ଼ିଆ ପଞ୍ଜିକା",
+        dailyNews: "ଦୈନିକ ଓଡ଼ିଆ ଖବର",
+        upcomingHighlight: "ଆଗାମୀ ସମାବେଶ",
+        rsvpBtn: "ଯୋଗଦେବି",
+        rsvpedBtn: "ଯୋଗଦେଉଛି ✓",
+        membersTitle: "ସଦସ୍ୟ ତାଲିକା",
+        registerMemberBtn: "+ ନୂଆ ପଞ୍ଜୀକରଣ",
+        searchPlaceholder: "ନାମ, ଗ୍ରାମ କିମ୍ବା ସହର ଖୋଜନ୍ତୁ...",
+        allBlood: "ସମସ୍ତ ରକ୍ତ ଗ୍ରୁପ୍",
+        verifiedBadge: "ଯାଞ୍ଚ ହୋଇଛି",
+        eventsTitle: "ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ",
+        addEventBtn: "+ କାର୍ଯ୍ୟକ୍ରମ ଯୋଡ଼ନ୍ତୁ",
+        scholarTitle: "ଶିକ୍ଷା ଓ ମେଧା ବୃତ୍ତି",
+        scholarSub: "ବଳାସି ସମାଜର ମେଧାବୀ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ଆର୍ଥିକ ସହାୟତା।",
+        applyScholarBtn: "ବୃତ୍ତି ପାଇଁ ଆବେଦନ କରନ୍ତୁ",
+        trackScholar: "ଆବେଦନ ସ୍ଥିତି",
+        matrimonyTitle: "ବଳାସି ବିବାହ ବନ୍ଧନ",
+        matrimonySub: "ପରିବାରର ଗୋପନୀୟତା ସହ ଯାଞ୍ଚ ହୋଇଥିବା ବିବାହ ପ୍ରସ୍ତାବ।",
+        postBiodataBtn: "+ ବାୟୋଡାଟା ଦିଅନ୍ତୁ",
+        allGender: "ସମସ୍ତ ପ୍ରୋଫାଇଲ୍",
+        brides: "କନ୍ୟା",
+        grooms: "ବର",
+        expressInterest: "ଆଗ୍ରହ ଜଣାନ୍ତୁ",
+        interestSent: "ଅନୁରୋଧ ପଠାଯାଇଛି ✓",
+        privacyNote: "ଉଭୟ ପରିବାରର ସମ୍ମତି ପରେ ହିଁ ଯୋଗାଯୋଗ ନମ୍ବର ଦିଆଯିବ।",
+        mediationTitle: "ବିବାଦ ସମାଧାନ ଓ ପରାମର୍ଶ",
+        mediationSub: "ସମାଜର ବରିଷ୍ଠ କମିଟି ଦ୍ୱାରା ଗୋପନୀୟ ପାରିବାରିକ ଓ ବୈବାହିକ ସମାଧାନ।",
+        newCaseBtn: "ଗୋପନୀୟ ଅନୁରୋଧ ପଠାନ୍ତୁ",
+        trackCaseTitle: "ଅଭିଯୋଗ ସ୍ଥିତି ଜାଣନ୍ତୁ",
+        trackPlaceholder: "କେସ୍ ID ଦିଅନ୍ତୁ (ଯଥା: BL-2026-04)",
+        checkBtn: "ଦେଖନ୍ତୁ",
+        confidentialGuarantee: "୧୦୦% ଗୋପନୀୟ: କେବଳ ନ୍ୟାୟ କମିଟି ସଦସ୍ୟ ଏହା ଦେଖିପାରିବେ।",
+        businessTitle: "ବ୍ୟବସାୟ ଓ ପ୍ରତିଷ୍ଠାନ",
+        businessSub: "ବଳାସି ସମାଜର ବ୍ୟବସାୟୀ, ଦୋକାନ ଓ ସେବା ପ୍ରଦାନକାରୀ।",
+        addBusinessBtn: "+ ବ୍ୟବସାୟ ଯୋଡ଼ନ୍ତୁ",
+        allCategories: "ସମସ୍ତ ବର୍ଗ",
+        allSubcategories: "ସମସ୍ତ ଉପ-ବର୍ଗ",
+        allLocations: "ସମସ୍ତ ସହର",
+        callNow: "କଲ୍ କରନ୍ତୁ",
+        whatsappNow: "ହ୍ୱାଟ୍ସଆପ୍",
+        calendarTitle: "ଓଡ଼ିଆ କ୍ୟାଲେଣ୍ଡର ଓ ପଞ୍ଜିକା",
+        calendarSub: "ତିଥି, ସଂକ୍ରାନ୍ତି, ଏକାଦଶୀ ଓ ଶୁଭ ବିବାହ ତାରିଖ।",
+        newsTitle: "ଦୈନିକ ଓଡ଼ିଆ ଖବର",
+        newsSub: "ଓଡ଼ିଶାର ପ୍ରମୁଖ ଖବର, ସମାଜ ସୂଚନା ଓ କୃଷି ସମ୍ବାଦ।",
+        addNewsBtn: "+ ଖବର ଯୋଡ଼ନ୍ତୁ",
+        allNewsCat: "ସମସ୍ତ ଖବର",
+        readMore: "ସମ୍ପୂର୍ଣ୍ଣ ପଢ଼ନ୍ତୁ",
+        portalsTitle: "ପ୍ରମୁଖ ଓଡ଼ିଆ ସମ୍ବାଦ ପୋର୍ଟାଲ"
+      }
+    };
+
+    // --- SAMPLE DATA ---
+    const membersData = [
+      { id: 1, nameEn: "Subrat Kumar Sahoo", nameOr: "ସୁବ୍ରତ କୁମାର ସାହୁ", villageEn: "Polasara, Ganjam", villageOr: "ପୋଲସରା, ଗଞ୍ଜାମ", city: "Bhubaneswar", jobEn: "Civil Engineer", jobOr: "ସିଭିଲ୍ ଇଞ୍ଜିନିୟର", blood: "O+", family: 5, verified: true },
+      { id: 2, nameEn: "Dr. Lopamudra Pradhan", nameOr: "ଡା. ଲୋପାମୁଦ୍ରା ପ୍ରଧାନ", villageEn: "Aska, Ganjam", villageOr: "ଆସିକା, ଗଞ୍ଜାମ", city: "Berhampur", jobEn: "Medical Officer", jobOr: "ଡାକ୍ତର", blood: "B+", family: 4, verified: true },
+      { id: 3, nameEn: "Bikram Keshari Swain", nameOr: "ବିକ୍ରମ କେଶରୀ ସ୍ୱାଇଁ", villageEn: "Nayagarh", villageOr: "ନୟାଗଡ଼", city: "Cuttack", jobEn: "Agri Entrepreneur", jobOr: "କୃଷି ଉଦ୍ୟୋଗୀ", blood: "A+", family: 6, verified: true },
+      { id: 4, nameEn: "Ananya Mohanty", nameOr: "ଅନନ୍ୟା ମହାନ୍ତି", villageEn: "Khordha", villageOr: "ଖୋର୍ଦ୍ଧା", city: "Hyderabad", jobEn: "Software Analyst", jobOr: "ସଫ୍ଟୱେୟାର ଆନାଲିଷ୍ଟ", blood: "AB+", family: 4, verified: true }
+    ];
+
+    const eventsData = [
+      {
+        id: 101,
+        titleEn: "Annual Balasi Mahasabha & Cultural Meet",
+        titleOr: "ବାର୍ଷିକ ବଳାସି ମହାସଭା ଓ ସାଂସ୍କୃତିକ ମିଳନ",
+        dateEn: "28 Dec 2026 • 10:00 AM",
+        dateOr: "୨୮ ଡିସେମ୍ବର ୨୦୨୬ • ସକାଳ ୧୦:୦୦",
+        locEn: "Bhanja Kala Mandap, Bhubaneswar",
+        locOr: "ଭଞ୍ଜ କଳା ମଣ୍ଡପ, ଭୁବନେଶ୍ୱର",
+        descEn: "Community felicitation, youth career guidance, and annual general body meeting followed by Mahaprasad.",
+        descOr: "କୃତୀ ପ୍ରତିଭା ସମ୍ବର୍ଦ୍ଧନା, ଯୁବ କ୍ୟାରିୟର ମାର୍ଗଦର୍ଶନ ଏବଂ ବାର୍ଷିକ ସାଧାରଣ ପରିଷଦ ବୈଠକ।",
+        rsvped: false,
+        count: 184
+      },
+      {
+        id: 102,
+        titleEn: "Free Health & Blood Donation Camp",
+        titleOr: "ମାଗଣା ସ୍ୱାସ୍ଥ୍ୟ ପରୀକ୍ଷା ଓ ରକ୍ତଦାନ ଶିବିର",
+        dateEn: "12 Jan 2027 • 8:30 AM",
+        dateOr: "୧୨ ଜାନୁଆରୀ ୨୦୨୭ • ସକାଳ ୮:୩୦",
+        locEn: "Community Bhawan, Berhampur",
+        locOr: "ସମାଜ ଭବନ, ବ୍ରହ୍ମପୁର",
+        descEn: "Organized by Balasi Youth Wing in collaboration with MKCG Blood Bank.",
+        descOr: "ବଳାସି ଯୁବ ବାହିନୀ ଓ ଏମ.କେ.ସି.ଜି ରକ୍ତ ଭଣ୍ଡାରର ମିଳିତ ଆନୁକୂଲ୍ୟରେ ଆୟୋଜିତ।",
+        rsvped: true,
+        count: 92
+      }
+    ];
+
+    const scholarshipApps = [
+      { id: "SCH-89", studentEn: "Ashutosh Sahoo", studentOr: "ଆଶୁତୋଷ ସାହୁ", course: "B.Tech (2nd Yr)", marks: "88.4%", status: "Approved" },
+      { id: "SCH-92", studentEn: "Smruti Rekha Das", studentOr: "ସ୍ମୃତି ରେଖା ଦାସ", course: "+2 Science", marks: "91.0%", status: "Under Review" }
+    ];
+
+    const matrimonyData = [
+      {
+        id: "BM-401",
+        type: "Bride",
+        nameEn: "S. Priyadarshini",
+        nameOr: "ଏସ୍. ପ୍ରିୟଦର୍ଶିନୀ",
+        age: 26,
+        height: "5'4\"",
+        eduEn: "M.Sc. Biotechnology",
+        eduOr: "ଏମ୍.ଏସ୍.ସି ବାୟୋଟେକ୍ନୋଲୋଜି",
+        jobEn: "Research Associate, Pune",
+        jobOr: "ରିସର୍ଚ୍ଚ ଆସୋସିଏଟ୍, ପୁଣେ",
+        nativeEn: "Ganjam",
+        nativeOr: "ଗଞ୍ଜାମ",
+        interested: false
+      },
+      {
+        id: "BM-408",
+        type: "Groom",
+        nameEn: "R. Ranjan",
+        nameOr: "ଆର୍. ରଞ୍ଜନ",
+        age: 29,
+        height: "5'9\"",
+        eduEn: "B.Tech (NIT Rourkela)",
+        eduOr: "ବି.ଟେକ୍ (ଏନ୍.ଆଇ.ଟି ରାଉରକେଲା)",
+        jobEn: "Senior Product Engineer, Bengaluru",
+        jobOr: "ସିନିୟର ଇଞ୍ଜିନିୟର, ବେଙ୍ଗାଲୁରୁ",
+        nativeEn: "Khordha",
+        nativeOr: "ଖୋର୍ଦ୍ଧା",
+        interested: false
+      },
+      {
+        id: "BM-415",
+        type: "Bride",
+        nameEn: "P. Subhalaxmi",
+        nameOr: "ପି. ଶୁଭଲକ୍ଷ୍ମୀ",
+        age: 25,
+        height: "5'3\"",
+        eduEn: "MBA Finance",
+        eduOr: "ଏମ୍.ବି.ଏ ଫାଇନାନ୍ସ",
+        jobEn: "Bank Probationary Officer, Cuttack",
+        jobOr: "ବ୍ୟାଙ୍କ ଅଫିସର, କଟକ",
+        nativeEn: "Nayagarh",
+        nativeOr: "ନୟାଗଡ଼",
+        interested: true
+      }
+    ];
+
+    const casesDB = {
+      "BL-2026-04": {
+        id: "BL-2026-04",
+        typeEn: "Marital Counseling",
+        typeOr: "ବୈବାହିକ ପରାମର୍ଶ",
+        statusEn: "Mediation Session Scheduled (22 Dec)",
+        statusOr: "ଆଲୋଚନା ତାରିଖ ସ୍ଥିର ହୋଇଛି (୨୨ ଡିସେମ୍ବର)",
+        mediatorEn: "3 Senior Committee Elders Assigned",
+        mediatorOr: "୩ ଜଣ ବରିଷ୍ଠ କମିଟି ସଦସ୍ୟ ନିଯୁକ୍ତ"
+      }
+    };
+
+    // --- BUSINESS CATEGORIES & SUBCATEGORIES ---
+    const businessTaxonomy = {
+      retail: {
+        labelEn: "Retail & Shops",
+        labelOr: "ଦୋକାନ ଓ ଖୁଚୁରା ବ୍ୟବସାୟ",
+        subs: {
+          grocery: { en: "Grocery & Kirana", or: "ଗ୍ରୋସରୀ ଓ କିରାଣା" },
+          textile: { en: "Clothing & Handloom", or: "ବସ୍ତ୍ର ଓ ହସ୍ତତନ୍ତ" },
+          hardware: { en: "Hardware & Construction", or: "ହାର୍ଡୱେୟାର ଓ ନିର୍ମାଣ ସାମଗ୍ରୀ" },
+          electronics: { en: "Electronics & Mobile", or: "ଇଲେକ୍ଟ୍ରୋନିକ୍ସ ଓ ମୋବାଇଲ୍" }
+        }
+      },
+      services: {
+        labelEn: "Professional Services",
+        labelOr: "ବୃତ୍ତିଗତ ସେବା",
+        subs: {
+          medical: { en: "Medical & Clinic", or: "ଡାକ୍ତରୀ ଓ କ୍ଲିନିକ୍" },
+          education: { en: "Coaching & Computer Institute", or: "କୋଚିଂ ଓ କମ୍ପ୍ୟୁଟର ଶିକ୍ଷା" },
+          legal: { en: "Legal, Tax & CSC Center", or: "ଆଇନ, ଟିକସ ଓ ଜନସେବା କେନ୍ଦ୍ର" },
+          catering: { en: "Catering & Tent House", or: "କ୍ୟାଟରିଂ ଓ ଟେଣ୍ଟ ହାଉସ୍" }
+        }
+      },
+      trades: {
+        labelEn: "Trades & Artisans",
+        labelOr: "କୁଶଳୀ କାରିଗର ଓ ମରାମତି",
+        subs: {
+          electrical: { en: "Electrician & Plumbing", or: "ଇଲେକ୍ଟ୍ରିସିଆନ୍ ଓ ପ୍ଲମ୍ବିଂ" },
+          automobile: { en: "Auto Garage & Transport", or: "ଗାଡ଼ି ମରାମତି ଓ ପରିବହନ" },
+          carpentry: { en: "Furniture & Interior", or: "ଫର୍ଣ୍ଣିଚର ଓ କାଠ କାମ" }
+        }
+      },
+      agri: {
+        labelEn: "Agriculture & Allied",
+        labelOr: "କୃଷି ଓ ଆନୁଷଙ୍ଗିକ",
+        subs: {
+          seeds: { en: "Seeds, Fertilizers & Pesticides", or: "ବିହନ, ସାର ଓ କୀଟନାଶକ" },
+          dairy: { en: "Dairy, Poultry & Fishery", or: "ଦୁଗ୍ଧ, କୁକୁଡ଼ା ଓ ମତ୍ସ୍ୟ ଚାଷ" },
+          rice_mill: { en: "Rice Mill & Cold Storage", or: "ରାଇସ୍ ମିଲ୍ ଓ ଶୀତଳ ଭଣ୍ଡାର" }
+        }
+      }
+    };
+
+    const businessesData = [
+      {
+        id: "BIZ-01",
+        nameEn: "Maa Tarini Agro & Seeds Kendra",
+        nameOr: "ମା' ତାରିଣୀ ଆଗ୍ରୋ ଓ ବିହନ କେନ୍ଦ୍ର",
+        ownerEn: "Rajendra Kumar Sahoo",
+        ownerOr: "ରାଜେନ୍ଦ୍ର କୁମାର ସାହୁ",
+        cat: "agri",
+        sub: "seeds",
+        city: "Berhampur",
+        phone: "9437012345",
+        offerEn: "10% discount on hybrid paddy & vegetable seeds for Balasi farmers.",
+        offerOr: "ବଳାସି ଚାଷୀ ଭାଇମାନଙ୍କ ପାଇଁ ଉନ୍ନତ ବିହନରେ ୧୦% ରିହାତି।",
+        verified: true
+      },
+      {
+        id: "BIZ-02",
+        nameEn: "Utkal Digital Seva & Tax Consultancy",
+        nameOr: "ଉତ୍କଳ ଡିଜିଟାଲ୍ ସେବା ଓ ଟିକସ ପରାମର୍ଶ",
+        ownerEn: "Manoj Kumar Pradhan",
+        ownerOr: "ମନୋଜ କୁମାର ପ୍ରଧାନ",
+        cat: "services",
+        sub: "legal",
+        city: "Bhubaneswar",
+        phone: "9861054321",
+        offerEn: "Free income certificate & scholarship document verification assistance.",
+        offerOr: "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ବୃତ୍ତି ପ୍ରମାଣପତ୍ର ଯାଞ୍ଚ ପାଇଁ ମାଗଣା ସହାୟତା।",
+        verified: true
+      },
+      {
+        id: "BIZ-03",
+        nameEn: "Kalinga Handloom & Silk Emporium",
+        nameOr: "କଳିଙ୍ଗ ହସ୍ତତନ୍ତ ଓ ପାଟ ବସ୍ତ୍ରାଳୟ",
+        ownerEn: "Sushanta Behera",
+        ownerOr: "ସୁଶାନ୍ତ ବେହେରା",
+        cat: "retail",
+        sub: "textile",
+        city: "Cuttack",
+        phone: "9438098765",
+        offerEn: "Special wedding saree & dhoti packages for Balasi Matrimony families.",
+        offerOr: "ବିବାହ ଶାଢ଼ୀ ଓ ପାଟ ବସ୍ତ୍ର କିଣାକିଣିରେ ସ୍ୱତନ୍ତ୍ର ରିହାତି।",
+        verified: true
+      },
+      {
+        id: "BIZ-04",
+        nameEn: "Shree Jagannath Catering & Events",
+        nameOr: "ଶ୍ରୀ ଜଗନ୍ନାଥ କ୍ୟାଟରିଂ ଓ ଇଭେଣ୍ଟସ୍",
+        ownerEn: "Prakash Chandra Swain",
+        ownerOr: "ପ୍ରକାଶ ଚନ୍ଦ୍ର ସ୍ୱାଇଁ",
+        cat: "services",
+        sub: "catering",
+        city: "Aska",
+        phone: "9937123456",
+        offerEn: "Traditional Odia feast & wedding mandap decoration across Ganjam.",
+        offerOr: "ବିବାହ ଓ ବ୍ରତଘର ପାଇଁ ପାରମ୍ପରିକ ଓଡ଼ିଆ ଭୋଜି ଓ ସାଜସଜ୍ଜା।",
+        verified: true
+      }
+    ];
+
+    // --- ODIA CALENDAR & PANJIKA DATA (DECEMBER 2026) ---
+    const dec2026Panjika = {
+      1:  { tithiEn: "Margasira Krishna Saptami", tithiOr: "ମାର୍ଗଶିର କୃଷ୍ଣ ସପ୍ତମୀ", tag: "", noteEn: "Regular Day", noteOr: "ସାଧାରଣ ଦିବସ", rahu: "03:00 PM - 04:30 PM", muhurta: "09:15 AM - 11:30 AM" },
+      3:  { tithiEn: "Margasira Krishna Navami • Manabasa Gurubara", tithiOr: "ମାର୍ଗଶିର କୃଷ୍ଣ ନବମୀ • ମାଣବସା ଗୁରୁବାର", tag: "festival", noteEn: "2nd Manabasa Gurubara (Lakshmi Puja)", noteOr: "ଦ୍ୱିତୀୟ ମାଣବସା ଗୁରୁବାର (ମା' ଲକ୍ଷ୍ମୀ ପୂଜା)", rahu: "01:30 PM - 03:00 PM", muhurta: "06:30 AM - 10:15 AM" },
+      5:  { tithiEn: "Margasira Krishna Ekadashi", tithiOr: "ମାର୍ଗଶିର କୃଷ୍ଣ ଏକାଦଶୀ", tag: "ekadashi", noteEn: "Utpanna Ekadashi Vrata", noteOr: "ଉତ୍ପନ୍ନା ଏକାଦଶୀ ବ୍ରତ", rahu: "09:00 AM - 10:30 AM", muhurta: "07:45 AM - 10:00 AM" },
+      8:  { tithiEn: "Margasira Amavasya", tithiOr: "ମାର୍ଗଶିର ଅମାବାସ୍ୟା", tag: "festival", noteEn: "Amavasya • Pitru Tarpan", noteOr: "ଅମାବାସ୍ୟା • ପିତୃ ତର୍ପଣ", rahu: "03:00 PM - 04:30 PM", muhurta: "08:00 AM - 10:30 AM" },
+      10: { tithiEn: "Margasira Shukla Dwitiya • Manabasa Gurubara", tithiOr: "ମାର୍ଗଶିର ଶୁକ୍ଳ ଦ୍ୱିତୀୟା • ମାଣବସା ଗୁରୁବାର", tag: "festival", noteEn: "3rd Manabasa Gurubara • Shubha Bibaha", noteOr: "ତୃତୀୟ ମାଣବସା ଗୁରୁବାର • ଶୁଭ ବିବାହ", rahu: "01:30 PM - 03:00 PM", muhurta: "07:10 AM - 11:00 AM" },
+      14: { tithiEn: "Margasira Shukla Shashthi • Prathamastami", tithiOr: "ମାର୍ଗଶିର ଶୁକ୍ଳ ଷଷ୍ଠୀ • ଓଢ଼ଣ ଷଷ୍ଠୀ", tag: "marriage", noteEn: "Odhana Shashthi • Auspicious Marriage Date", noteOr: "ଓଢ଼ଣ ଷଷ୍ଠୀ • ଶୁଭ ବିବାହ ତିଥି", rahu: "07:30 AM - 09:00 AM", muhurta: "09:30 AM - 12:15 PM" },
+      16: { tithiEn: "Dhanu Sankranti • Margasira Shukla Ashtami", tithiOr: "ଧନୁ ସଂକ୍ରାନ୍ତି • ମାର୍ଗଶିର ଶୁକ୍ଳ ଅଷ୍ଟମୀ", tag: "festival", noteEn: "Dhanu Sankranti • Pahili Bhoga Begins", noteOr: "ଧନୁ ସଂକ୍ରାନ୍ତି • ଶ୍ରୀମନ୍ଦିରରେ ପହିଲି ଭୋଗ ଆରମ୍ଭ", rahu: "12:00 PM - 01:30 PM", muhurt
