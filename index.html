@@ -2,549 +2,266 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balasi | ବଳାସି - Aseema bala</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balasi | ବଳାସି Community Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Odia:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Odia', sans-serif;
-      background-color: #f3f4f6;
-      -webkit-tap-highlight-color: transparent;
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBM1TX1U_bGd7ANLHbUMlgCZXfGueHu_iI",
+      authDomain: "balasi-community.firebaseapp.com",
+      projectId: "balasi-community",
+      storageBucket: "balasi-community.firebasestorage.app",
+      messagingSenderId: "682096279898",
+      appId: "1:682096279898:web:febcb7ed74de8d107cf363",
+      measurementId: "G-55GEJN7WVS"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    if (typeof firebase.analytics === "function") {
+      firebase.analytics();
     }
-    .odia-text {
-      font-family: 'Noto Sans Odia', 'Plus Jakarta Sans', sans-serif;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .app-shell {
-      max-width: 430px;
-      margin: 0 auto;
-      min-height: 100vh;
-      background: #FFFBF7;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade {
-      animation: fadeIn 0.22s ease-out forwards;
-    }
-  </style>
+  </script>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <div class="app-shell" id="app">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-gradient-to-r from-orange-700 via-orange-600 to-amber-600 text-white px-4 pt-3.5 pb-3 shadow-md">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner shrink-0">
-            <span class="text-xl font-bold tracking-tight odia-text">ବ</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-baseline gap-1.5">
-              <h1 class="text-lg font-bold tracking-tight leading-none">Balasi</h1>
-              <span class="text-sm font-semibold text-amber-200 odia-text">| ବଳାସି</span>
-            </div>
-            <p class="text-[11px] text-orange-100 font-medium tracking-wide mt-0.5 truncate" id="header-tagline">Aseema bala • ଅସୀମ ବଳ</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Admin Lock / Mode Button -->
-          <button onclick="handleAdminButton()" id="admin-btn" class="flex items-center gap-1 bg-black/25 hover:bg-black/35 border border-white/25 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer" title="Committee Admin Mode">
-            <span id="admin-icon">🔒</span>
-            <span id="admin-label" class="hidden sm:inline">Admin</span>
-          </button>
-
-          <!-- Bilingual Toggle -->
-          <button onclick="toggleLanguage()" class="flex items-center bg-black/25 hover:bg-black/35 border border-white/25 rounded-full p-0.5 transition cursor-pointer" aria-label="Switch Language">
-            <span id="lang-en-pill" class="px-2 py-1 rounded-full text-[11px] font-bold bg-white text-orange-700 shadow-sm transition-all">EN</span>
-            <span id="lang-or-pill" class="px-2 py-1 rounded-full text-[11px] font-bold text-white odia-text transition-all">ଓଡ଼ିଆ</span>
-          </button>
-        </div>
+  <!-- Header -->
+  <header class="bg-orange-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-extrabold tracking-tight leading-tight">Balasi | ବଳାସି</h1>
+        <p id="header-subtitle" class="text-[11px] text-orange-100">Community Portal</p>
       </div>
-
-      <!-- Admin Active Status Strip -->
-      <div id="admin-banner" class="hidden mt-2.5 bg-slate-900/90 text-amber-300 border border-amber-400/30 rounded-xl px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between">
-        <span id="admin-banner-text">🛡️ Committee Admin Mode Active (PIN Verified)</span>
-        <button onclick="logoutAdmin()" class="text-white underline text-[10px] font-bold cursor-pointer">Lock</button>
-      </div>
-    </header>
-
-    <!-- Toast Banner -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90%]">
-      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span id="toast-msg">Saved successfully!</span>
-    </div>
-
-    <!-- Main Scrollable Viewport -->
-    <main id="main-content" class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
-      <!-- Dynamic Content Injected Here -->
-    </main>
-
-    <!-- Modal Overlay -->
-    <div id="modal-overlay" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
-      <div id="modal-box" class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto shadow-2xl animate-fade">
-        <!-- Dynamic Modal Content -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleLang()" id="lang-btn" class="bg-orange-700 hover:bg-orange-800 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">
+          ଓଡ଼ିଆ
+        </button>
+        <button onclick="handleUserAuthButton()" class="bg-white text-orange-700 hover:bg-orange-50 text-xs font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer">
+          <span id="user-auth-icon">👤</span>
+          <span id="user-auth-label">Login</span>
+        </button>
+        <button onclick="handleAdminAuthButton()" id="admin-auth-btn" class="bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">
+          🛡️ Admin
+        </button>
       </div>
     </div>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-orange-100 px-1 py-1.5 z-30 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
-      <div class="grid grid-cols-6 gap-0.5 text-center" id="bottom-nav">
-        <!-- Nav Items Injected Here -->
+    <!-- Navigation Tabs -->
+    <nav class="bg-orange-700/90 overflow-x-auto">
+      <div class="max-w-5xl mx-auto px-2 flex gap-1 text-xs font-bold whitespace-nowrap py-1.5">
+        <button onclick="switchSection('members')" id="tab-members" class="nav-tab px-3 py-1.5 rounded-lg bg-white text-orange-700 cursor-pointer">Members</button>
+        <button onclick="switchSection('matrimony')" id="tab-matrimony" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Matrimony</button>
+        <button onclick="switchSection('cases')" id="tab-cases" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Nyaya Mediation</button>
+        <button onclick="switchSection('events')" id="tab-events" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Events</button>
+        <button onclick="switchSection('news')" id="tab-news" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">News</button>
+        <button onclick="switchSection('businesses')" id="tab-businesses" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Businesses</button>
+        <button onclick="switchSection('scholarships')" id="tab-scholarships" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Scholarships</button>
+        <button onclick="switchSection('panjika')" id="tab-panjika" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Odia Panjika</button>
+        <button onclick="switchSection('notices')" id="tab-notices" class="nav-tab px-3 py-1.5 rounded-lg text-orange-100 hover:bg-orange-600 cursor-pointer">Notice</button>
+        <button onclick="switchSection('admin')" id="tab-admin" class="nav-tab hidden px-3 py-1.5 rounded-lg text-amber-200 hover:bg-orange-600 cursor-pointer">🛡️ Committee Admin</button>
       </div>
     </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1">
+    <div id="section-content" class="space-y-4"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-[11px] text-slate-500">
+    Balasi | ବଳାସି Samaj Community Portal &bull; Secured by Firebase
+  </footer>
+
+  <!-- Modal -->
+  <div id="app-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div id="app-modal-body" class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto"></div>
   </div>
 
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg z-50 hidden"></div>
+  <!-- App Script -->
   <script>
-    // --- STATE & TRANSLATIONS ---
-    let lang = 'en'; // 'en' or 'or'
-    let activeTab = 'home';
-    let selectedCalDate = 17;
+    let lang = "en";
+    let currentUser = null;
     let isAdmin = false;
-    const ADMIN_PIN = "2026";
+    let activeSection = "members";
+    let recaptchaVerifier = null;
+    let pendingPhoneConfirmation = null;
+    let authModalTab = "email";
 
-    const i18n = {
-      en: {
-        tagline: "Aseema bala • Endless Strength",
-        navHome: "Home",
-        navMembers: "Members",
-        navEvents: "Events",
-        navScholar: "Grants",
-        navMatrimony: "Matrimony",
-        navMediation: "Mediation",
-        welcomeTitle: "Welcome to Balasi",
-        welcomeSub: "United by heritage, empowered by Aseema bala. Access community services, directory, matrimony & support.",
-        quickServices: "Community Services",
-        viewAll: "View All",
-        todayPanjika: "Today's Odia Panjika",
-        dailyNews: "Daily Odia News",
-        upcomingHighlight: "Upcoming Gathering",
-        rsvpBtn: "RSVP Now",
-        rsvpedBtn: "Attending ✓",
-        membersTitle: "Member Directory",
-        registerMemberBtn: "+ Register Member",
-        searchPlaceholder: "Search by name, village, or city...",
-        allBlood: "All Blood Groups",
-        verifiedBadge: "Verified",
-        pendingBadge: "Pending Approval",
-        approveBtn: "Approve",
-        rejectBtn: "Remove",
-        eventsTitle: "Events & Gatherings",
-        addEventBtn: "+ Post Event",
-        scholarTitle: "Education & Scholarships",
-        scholarSub: "Financial grants & merit awards for Balasi students.",
-        applyScholarBtn: "Apply for Scholarship",
-        trackScholar: "Applications & Status",
-        matrimonyTitle: "Balasi Matrimony",
-        matrimonySub: "Verified community proposals with family privacy protection.",
-        postBiodataBtn: "+ Add Biodata",
-        allGender: "All Profiles",
-        brides: "Brides",
-        grooms: "Grooms",
-        expressInterest: "Express Interest",
-        interestSent: "Interest Sent ✓",
-        privacyNote: "Contact details shared only after mutual family consent.",
-        mediationTitle: "Dispute Resolution & Support",
-        mediationSub: "Confidential guidance & mediation by senior Balasi elders.",
-        newCaseBtn: "Submit Confidential Request",
-        trackCaseTitle: "Check Case Status",
-        trackPlaceholder: "Enter Case ID (e.g., BL-2026-04)",
-        checkBtn: "Check",
-        confidentialGuarantee: "100% Private: Visible only to the 3-member Nyaya Committee.",
-        businessTitle: "Business Directory",
-        businessSub: "Support Balasi entrepreneurs, shops & local services.",
-        addBusinessBtn: "+ List Business",
-        allCategories: "All Categories",
-        allSubcategories: "All Subcategories",
-        allLocations: "All Cities",
-        callNow: "Call",
-        whatsappNow: "WhatsApp",
-        calendarTitle: "Odia Calendar & Panjika",
-        calendarSub: "Tithi, Sankranti, Ekadashi & auspicious marriage dates.",
-        newsTitle: "Daily Odia News",
-        newsSub: "Odisha headlines, community updates & agriculture alerts.",
-        addNewsBtn: "+ Post News",
-        portalsTitle: "Major Odia News Portals",
-        adminOnlyNote: "Only Committee Admins can post official Events & News."
-      },
-      or: {
-        tagline: "ଅସୀମ ବଳ • ଏକତା ଓ ପ୍ରଗତି",
-        navHome: "ମୂଳପୃଷ୍ଠା",
-        navMembers: "ସଦସ୍ୟ",
-        navEvents: "କାର୍ଯ୍ୟକ୍ରମ",
-        navScholar: "ବୃତ୍ତି",
-        navMatrimony: "ବିବାହ",
-        navMediation: "ସମାଧାନ",
-        welcomeTitle: "ବଳାସି ସମାଜକୁ ସ୍ୱାଗତ",
-        welcomeSub: "ଅସୀମ ବଳର ସଂକଳ୍ପ ସହ ଆମ ସମାଜର ପଞ୍ଜୀକରଣ, କାର୍ଯ୍ୟକ୍ରମ, ଶିକ୍ଷା ବୃତ୍ତି, ବିବାହ ପ୍ରସ୍ତାବ ଓ ପାରିବାରିକ ସମାଧାନ।",
-        quickServices: "ସମାଜ ସେବା ସମୂହ",
-        viewAll: "ସବୁ ଦେଖନ୍ତୁ",
-        todayPanjika: "ଆଜିର ଓଡ଼ିଆ ପଞ୍ଜିକା",
-        dailyNews: "ଦୈନିକ ଓଡ଼ିଆ ଖବର",
-        upcomingHighlight: "ଆଗାମୀ ସମାବେଶ",
-        rsvpBtn: "ଯୋଗଦେବି",
-        rsvpedBtn: "ଯୋଗଦେଉଛି ✓",
-        membersTitle: "ସଦସ୍ୟ ତାଲିକା",
-        registerMemberBtn: "+ ନୂଆ ପଞ୍ଜୀକରଣ",
-        searchPlaceholder: "ନାମ, ଗ୍ରାମ କିମ୍ବା ସହର ଖୋଜନ୍ତୁ...",
-        allBlood: "ସମସ୍ତ ରକ୍ତ ଗ୍ରୁପ୍",
-        verifiedBadge: "ଯାଞ୍ଚ ହୋଇଛି",
-        pendingBadge: "ଯାଞ୍ଚ ବାକି ଅଛି",
-        approveBtn: "ଅନୁମୋଦନ",
-        rejectBtn: "ହଟାନ୍ତୁ",
-        eventsTitle: "ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ",
-        addEventBtn: "+ କାର୍ଯ୍ୟକ୍ରମ ଯୋଡ଼ନ୍ତୁ",
-        scholarTitle: "ଶିକ୍ଷା ଓ ମେଧା ବୃତ୍ତି",
-        scholarSub: "ବଳାସି ସମାଜର ମେଧାବୀ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ଆର୍ଥିକ ସହାୟତା।",
-        applyScholarBtn: "ବୃତ୍ତି ପାଇଁ ଆବେଦନ କରନ୍ତୁ",
-        trackScholar: "ଆବେଦନ ସ୍ଥିତି",
-        matrimonyTitle: "ବଳାସି ବିବାହ ବନ୍ଧନ",
-        matrimonySub: "ପରିବାରର ଗୋପନୀୟତା ସହ ଯାଞ୍ଚ ହୋଇଥିବା ବିବାହ ପ୍ରସ୍ତାବ।",
-        postBiodataBtn: "+ ବାୟୋଡାଟା ଦିଅନ୍ତୁ",
-        allGender: "ସମସ୍ତ ପ୍ରୋଫାଇଲ୍",
-        brides: "କନ୍ୟା",
-        grooms: "ବର",
-        expressInterest: "ଆଗ୍ରହ ଜଣାନ୍ତୁ",
-        interestSent: "ଅନୁରୋଧ ପଠାଯାଇଛି ✓",
-        privacyNote: "ଉଭୟ ପରିବାରର ସମ୍ମତି ପରେ ହିଁ ଯୋଗାଯୋଗ ନମ୍ବର ଦିଆଯିବ।",
-        mediationTitle: "ବିବାଦ ସମାଧାନ ଓ ପରାମର୍ଶ",
-        mediationSub: "ସମାଜର ବରିଷ୍ଠ କମିଟି ଦ୍ୱାରା ଗୋପନୀୟ ପାରିବାରିକ ଓ ବୈବାହିକ ସମାଧାନ।",
-        newCaseBtn: "ଗୋପନୀୟ ଅନୁରୋଧ ପଠାନ୍ତୁ",
-        trackCaseTitle: "ଅଭିଯୋଗ ସ୍ଥିତି ଜାଣନ୍ତୁ",
-        trackPlaceholder: "କେସ୍ ID ଦିଅନ୍ତୁ (ଯଥା: BL-2026-04)",
-        checkBtn: "ଦେଖନ୍ତୁ",
-        confidentialGuarantee: "୧୦୦% ଗୋପନୀୟ: କେବଳ ନ୍ୟାୟ କମିଟି ସଦସ୍ୟ ଏହା ଦେଖିପାରିବେ।",
-        businessTitle: "ବ୍ୟବସାୟ ଓ ପ୍ରତିଷ୍ଠାନ",
-        businessSub: "ବଳାସି ସମାଜର ବ୍ୟବସାୟୀ, ଦୋକାନ ଓ ସେବା ପ୍ରଦାନକାରୀ।",
-        addBusinessBtn: "+ ବ୍ୟବସାୟ ଯୋଡ଼ନ୍ତୁ",
-        allCategories: "ସମସ୍ତ ବର୍ଗ",
-        allSubcategories: "ସମସ୍ତ ଉପ-ବର୍ଗ",
-        allLocations: "ସମସ୍ତ ସହର",
-        callNow: "କଲ୍ କରନ୍ତୁ",
-        whatsappNow: "ହ୍ୱାଟ୍ସଆପ୍",
-        calendarTitle: "ଓଡ଼ିଆ କ୍ୟାଲେଣ୍ଡର ଓ ପଞ୍ଜିକା",
-        calendarSub: "ତିଥି, ସଂକ୍ରାନ୍ତି, ଏକାଦଶୀ ଓ ଶୁଭ ବିବାହ ତାରିଖ।",
-        newsTitle: "ଦୈନିକ ଓଡ଼ିଆ ଖବର",
-        newsSub: "ଓଡ଼ିଶାର ପ୍ରମୁଖ ଖବର, ସମାଜ ସୂଚନା ଓ କୃଷି ସମ୍ବାଦ।",
-        addNewsBtn: "+ ଖବର ଯୋଡ଼ନ୍ତୁ",
-        portalsTitle: "ପ୍ରମୁଖ ଓଡ଼ିଆ ସମ୍ବାଦ ପୋର୍ଟାଲ",
-        adminOnlyNote: "କେବଳ କମିଟି ଆଡମିନ୍ ସରକାରୀ କାର୍ଯ୍ୟକ୍ରମ ଓ ଖବର ପୋଷ୍ଟ କରିପାରିବେ।"
-      }
-    };
-
-    // --- SAMPLE DATA (Community Surnames: Sahoo, Pradhan, Beheruka, Sahu, Behera) ---
-    const membersData = [
-      { id: 1, nameEn: "Subrat Kumar Sahoo", nameOr: "ସୁବ୍ରତ କୁମାର ସାହୁ", villageEn: "Polasara, Ganjam", villageOr: "ପୋଲସରା, ଗଞ୍ଜାମ", city: "Bhubaneswar", jobEn: "Civil Engineer", jobOr: "ସିଭିଲ୍ ଇଞ୍ଜିନିୟର", blood: "O+", family: 5, verified: true },
-      { id: 2, nameEn: "Dr. Lopamudra Pradhan", nameOr: "ଡା. ଲୋପାମୁଦ୍ରା ପ୍ରଧାନ", villageEn: "Aska, Ganjam", villageOr: "ଆସିକା, ଗଞ୍ଜାମ", city: "Berhampur", jobEn: "Medical Officer", jobOr: "ଡାକ୍ତର", blood: "B+", family: 4, verified: true },
-      { id: 3, nameEn: "Bikram Keshari Beheruka", nameOr: "ବିକ୍ରମ କେଶରୀ ବେହେରୁକା", villageEn: "Nayagarh", villageOr: "ନୟାଗଡ଼", city: "Cuttack", jobEn: "Agri Entrepreneur", jobOr: "କୃଷି ଉଦ୍ୟୋଗୀ", blood: "A+", family: 6, verified: true },
-      { id: 4, nameEn: "Ananya Sahu", nameOr: "ଅନନ୍ୟା ସାହୁ", villageEn: "Khordha", villageOr: "ଖୋର୍ଦ୍ଧା", city: "Hyderabad", jobEn: "Software Analyst", jobOr: "ସଫ୍ଟୱେୟାର ଆନାଲିଷ୍ଟ", blood: "AB+", family: 4, verified: true },
-      { id: 5, nameEn: "Debashish Behera", nameOr: "ଦେବାଶିଷ ବେହେରା", villageEn: "Kabisuryanagar", villageOr: "କବିସୂର୍ଯ୍ୟନଗର", city: "Surat", jobEn: "Textile Supervisor", jobOr: "ଟେକ୍ସଟାଇଲ୍ ସୁପରଭାଇଜର", blood: "O-", family: 5, verified: false }
+    const ODIA_PANJIKA_ITEMS = [
+      { date: "2026-12-16", en: "Dhanu Sankranti", or: "ଧନୁ ସଂକ୍ରାନ୍ତି", detailEn: "Odia solar transit marking Dhanu Masa", detailOr: "ଧନୁ ମାସର ଆରମ୍ଭ" },
+      { date: "2026-12-17", en: "Sharana Shesha", or: "ଶରଣ ଶେଷ", detailEn: "Traditional observance", detailOr: "ପାରମ୍ପରିକ ପର୍ବ" },
+      { date: "2026-12-18", en: "Mokshada Ekadashi", or: "ମୋକ୍ଷଦା ଏକାଦଶୀ", detailEn: "Ekadashi vrata observance", detailOr: "ଏକାଦଶୀ ବ୍ରତ" },
+      { date: "2026-12-23", en: "Pandu Osha", or: "ପାଣ୍ଡୁ ଓଷା", detailEn: "Traditional Odia osha", detailOr: "ପାରମ୍ପରିକ ଓଷା" },
+      { date: "2026-12-24", en: "Margasira Purnima", or: "ମାର୍ଗଶିର ପୂର୍ଣ୍ଣିମା", detailEn: "Full moon observance", detailOr: "ପୂର୍ଣ୍ଣିମା ତିଥି" },
+      { date: "2027-01-14", en: "Makara Sankranti", or: "ମକର ସଂକ୍ରାନ୍ତି", detailEn: "Sun enters Makara Rashi", detailOr: "ମକର ରାଶିକୁ ସୂର୍ଯ୍ୟଙ୍କ ପ୍ରବେଶ" },
+      { date: "2027-04-14", en: "Pana Sankranti", or: "ପଣା ସଂକ୍ରାନ୍ତି", detailEn: "Odia New Year / Maha Bishuba Sankranti", detailOr: "ଓଡ଼ିଆ ନବବର୍ଷ" }
     ];
 
-    const eventsData = [
-      {
-        id: 101,
-        titleEn: "Annual Balasi Mahasabha & Cultural Meet",
-        titleOr: "ବାର୍ଷିକ ବଳାସି ମହାସଭା ଓ ସାଂସ୍କୃତିକ ମିଳନ",
-        dateEn: "28 Dec 2026 • 10:00 AM",
-        dateOr: "୨୮ ଡିସେମ୍ବର ୨୦୨୬ • ସକାଳ ୧୦:୦୦",
-        locEn: "Bhanja Kala Mandap, Bhubaneswar",
-        locOr: "ଭଞ୍ଜ କଳା ମଣ୍ଡପ, ଭୁବନେଶ୍ୱର",
-        descEn: "Community felicitation, youth career guidance, and annual general body meeting followed by Mahaprasad.",
-        descOr: "କୃତୀ ପ୍ରତିଭା ସମ୍ବର୍ଦ୍ଧନା, ଯୁବ କ୍ୟାରିୟର ମାର୍ଗଦର୍ଶନ ଏବଂ ବାର୍ଷିକ ସାଧାରଣ ପରିଷଦ ବୈଠକ।",
-        rsvped: false,
-        count: 184
-      },
-      {
-        id: 102,
-        titleEn: "Free Health & Blood Donation Camp",
-        titleOr: "ମାଗଣା ସ୍ୱାସ୍ଥ୍ୟ ପରୀକ୍ଷା ଓ ରକ୍ତଦାନ ଶିବିର",
-        dateEn: "12 Jan 2027 • 8:30 AM",
-        dateOr: "୧୨ ଜାନୁଆରୀ ୨୦୨୭ • ସକାଳ ୮:୩୦",
-        locEn: "Community Bhawan, Berhampur",
-        locOr: "ସମାଜ ଭବନ, ବ୍ରହ୍ମପୁର",
-        descEn: "Organized by Balasi Youth Wing in collaboration with MKCG Blood Bank.",
-        descOr: "ବଳାସି ଯୁବ ବାହିନୀ ଓ ଏମ.କେ.ସି.ଜି ରକ୍ତ ଭଣ୍ଡାରର ମିଳିତ ଆନୁକୂଲ୍ୟରେ ଆୟୋଜିତ।",
-        rsvped: true,
-        count: 92
+    function maskPhoneLast5(phone) {
+      if (!phone) return "Hidden";
+      const digits = String(phone).replace(/\D/g, "");
+      if (digits.length <= 5) return "XXXXX";
+      return "X".repeat(digits.length - 5) + digits.slice(-5);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function openModal(html) {
+      const modal = document.getElementById("app-modal");
+      const body = document.getElementById("app-modal-body");
+      body.innerHTML = html;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("app-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function toggleLang() {
+      lang = lang === "en" ? "or" : "en";
+      document.getElementById("lang-btn").textContent = lang === "en" ? "ଓଡ଼ିଆ" : "EN";
+      document.getElementById("header-subtitle").textContent = lang === "en" ? "Community Portal" : "ସମାଜ ପୋର୍ଟାଲ୍";
+      renderHeaderAuth();
+      renderSection();
+    }
+    function getRecaptchaVerifier() {
+      if (!recaptchaVerifier) {
+        recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+          size: "invisible"
+        });
       }
-    ];
+      return recaptchaVerifier;
+    }
 
-    const scholarshipApps = [
-      { id: "SCH-89", studentEn: "Ashutosh Sahoo", studentOr: "ଆଶୁତୋଷ ସାହୁ", course: "B.Tech (2nd Yr)", marks: "88.4%", status: "Approved" },
-      { id: "SCH-92", studentEn: "Smruti Rekha Beheruka", studentOr: "ସ୍ମୃତି ରେଖା ବେହେରୁକା", course: "+2 Science", marks: "91.0%", status: "Under Review" }
-    ];
-
-    const matrimonyData = [
-      {
-        id: "BM-401",
-        type: "Bride",
-        nameEn: "S. Pradhan",
-        nameOr: "ଏସ୍. ପ୍ରଧାନ",
-        age: 26,
-        height: "5'4\"",
-        eduEn: "M.Sc. Biotechnology",
-        eduOr: "ଏମ୍.ଏସ୍.ସି ବାୟୋଟେକ୍ନୋଲୋଜି",
-        jobEn: "Research Associate, Pune",
-        jobOr: "ରିସର୍ଚ୍ଚ ଆସୋସିଏଟ୍, ପୁଣେ",
-        nativeEn: "Ganjam",
-        nativeOr: "ଗଞ୍ଜାମ",
-        interested: false,
-        verified: true
-      },
-      {
-        id: "BM-408",
-        type: "Groom",
-        nameEn: "R. Beheruka",
-        nameOr: "ଆର୍. ବେହେରୁକା",
-        age: 29,
-        height: "5'9\"",
-        eduEn: "B.Tech (NIT Rourkela)",
-        eduOr: "ବି.ଟେକ୍ (ଏନ୍.ଆଇ.ଟି ରାଉରକେଲା)",
-        jobEn: "Senior Product Engineer, Bengaluru",
-        jobOr: "ସିନିୟର ଇଞ୍ଜିନିୟର, ବେଙ୍ଗାଲୁରୁ",
-        nativeEn: "Khordha",
-        nativeOr: "ଖୋର୍ଦ୍ଧା",
-        interested: false,
-        verified: true
-      },
-      {
-        id: "BM-415",
-        type: "Bride",
-        nameEn: "P. Sahu",
-        nameOr: "ପି. ସାହୁ",
-        age: 25,
-        height: "5'3\"",
-        eduEn: "MBA Finance",
-        eduOr: "ଏମ୍.ବି.ଏ ଫାଇନାନ୍ସ",
-        jobEn: "Bank Probationary Officer, Cuttack",
-        jobOr: "ବ୍ୟାଙ୍କ ଅଫିସର, କଟକ",
-        nativeEn: "Nayagarh",
-        nativeOr: "ନୟାଗଡ଼",
-        interested: true,
-        verified: true
-      },
-      {
-        id: "BM-419",
-        type: "Groom",
-        nameEn: "K. Behera",
-        nameOr: "କେ. ବେହେରା",
-        age: 28,
-        height: "5'8\"",
-        eduEn: "M.Pharm",
-        eduOr: "ଏମ୍.ଫାର୍ମ",
-        jobEn: "Quality Manager, Hyderabad",
-        jobOr: "କ୍ୱାଲିଟି ମ୍ୟାନେଜର, ହାଇଦ୍ରାବାଦ",
-        nativeEn: "Ganjam",
-        nativeOr: "ଗଞ୍ଜାମ",
-        interested: false,
-        verified: false
-      }
-    ];
-
-    const casesDB = {
-      "BL-2026-04": {
-        id: "BL-2026-04",
-        applicant: "S. K. Sahu (94370XXXXX)",
-        typeEn: "Marital Counseling",
-        typeOr: "ବୈବାହିକ ପରାମର୍ଶ",
-        statusEn: "Mediation Session Scheduled (22 Dec)",
-        statusOr: "ଆଲୋଚନା ତାରିଖ ସ୍ଥିର ହୋଇଛି (୨୨ ଡିସେମ୍ବର)",
-        mediatorEn: "3 Senior Committee Elders Assigned",
-        mediatorOr: "୩ ଜଣ ବରିଷ୍ଠ କମିଟି ସଦସ୍ୟ ନିଯୁକ୍ତ",
-        resolved: false
-      }
-    };
-
-    // --- BUSINESS CATEGORIES & SUBCATEGORIES ---
-    const businessTaxonomy = {
-      retail: {
-        labelEn: "Retail & Shops",
-        labelOr: "ଦୋକାନ ଓ ଖୁଚୁରା ବ୍ୟବସାୟ",
-        subs: {
-          grocery: { en: "Grocery & Kirana", or: "ଗ୍ରୋସରୀ ଓ କିରାଣା" },
-          textile: { en: "Clothing & Handloom", or: "ବସ୍ତ୍ର ଓ ହସ୍ତତନ୍ତ" },
-          hardware: { en: "Hardware & Construction", or: "ହାର୍ଡୱେୟାର ଓ ନିର୍ମାଣ ସାମଗ୍ରୀ" },
-          electronics: { en: "Electronics & Mobile", or: "ଇଲେକ୍ଟ୍ରୋନିକ୍ସ ଓ ମୋବାଇଲ୍" }
+    function renderHeaderAuth() {
+      const label = document.getElementById("user-auth-label");
+      const icon = document.getElementById("user-auth-icon");
+      if (!label || !icon) return;
+      if (currentUser) {
+        icon.textContent = isAdmin ? "🛡️" : "✅";
+        if (currentUser.email) {
+          label.textContent = currentUser.email.split("@")[0];
+        } else if (currentUser.phoneNumber) {
+          label.textContent = maskPhoneLast5(currentUser.phoneNumber);
+        } else {
+          label.textContent = "Member";
         }
-      },
-      services: {
-        labelEn: "Professional Services",
-        labelOr: "ବୃତ୍ତିଗତ ସେବା",
-        subs: {
-          medical: { en: "Medical & Clinic", or: "ଡାକ୍ତରୀ ଓ କ୍ଲିନିକ୍" },
-          education: { en: "Coaching & Computer Institute", or: "କୋଚିଂ ଓ କମ୍ପ୍ୟୁଟର ଶିକ୍ଷା" },
-          legal: { en: "Legal, Tax & CSC Center", or: "ଆଇନ, ଟିକସ ଓ ଜନସେବା କେନ୍ଦ୍ର" },
-          catering: { en: "Catering & Tent House", or: "କ୍ୟାଟରିଂ ଓ ଟେଣ୍ଟ ହାଉସ୍" }
-        }
-      },
-      trades: {
-        labelEn: "Trades & Artisans",
-        labelOr: "କୁଶଳୀ କାରିଗର ଓ ମରାମତି",
-        subs: {
-          electrical: { en: "Electrician & Plumbing", or: "ଇଲେକ୍ଟ୍ରିସିଆନ୍ ଓ ପ୍ଲମ୍ବିଂ" },
-          automobile: { en: "Auto Garage & Transport", or: "ଗାଡ଼ି ମରାମତି ଓ ପରିବହନ" },
-          carpentry: { en: "Furniture & Interior", or: "ଫର୍ଣ୍ଣିଚର ଓ କାଠ କାମ" }
-        }
-      },
-      agri: {
-        labelEn: "Agriculture & Allied",
-        labelOr: "କୃଷି ଓ ଆନୁଷଙ୍ଗିକ",
-        subs: {
-          seeds: { en: "Seeds, Fertilizers & Pesticides", or: "ବିହନ, ସାର ଓ କୀଟନାଶକ" },
-          dairy: { en: "Dairy, Poultry & Fishery", or: "ଦୁଗ୍ଧ, କୁକୁଡ଼ା ଓ ମତ୍ସ୍ୟ ଚାଷ" },
-          rice_mill: { en: "Rice Mill & Cold Storage", or: "ରାଇସ୍ ମିଲ୍ ଓ ଶୀତଳ ଭଣ୍ଡାର" }
-        }
+      } else {
+        icon.textContent = "👤";
+        label.textContent = lang === "en" ? "Login" : "ଲଗଇନ୍";
       }
-    };
+      const adminTab = document.getElementById("tab-admin");
+      if (adminTab) adminTab.classList.toggle("hidden", !isAdmin);
+    }
 
-    const businessesData = [
-      {
-        id: "BIZ-01",
-        nameEn: "Maa Tarini Agro & Seeds Kendra",
-        nameOr: "ମା' ତାରିଣୀ ଆଗ୍ରୋ ଓ ବିହନ କେନ୍ଦ୍ର",
-        ownerEn: "Rajendra Kumar Sahoo",
-        ownerOr: "ରାଜେନ୍ଦ୍ର କୁମାର ସାହୁ",
-        cat: "agri",
-        sub: "seeds",
-        city: "Berhampur",
-        phone: "9437012345",
-        offerEn: "10% discount on hybrid paddy & vegetable seeds for Balasi farmers.",
-        offerOr: "ବଳାସି ଚାଷୀ ଭାଇମାନଙ୍କ ପାଇଁ ଉନ୍ନତ ବିହନରେ ୧୦% ରିହାତି।",
-        verified: true
-      },
-      {
-        id: "BIZ-02",
-        nameEn: "Utkal Digital Seva & Tax Consultancy",
-        nameOr: "ଉତ୍କଳ ଡିଜିଟାଲ୍ ସେବା ଓ ଟିକସ ପରାମର୍ଶ",
-        ownerEn: "Manoj Kumar Pradhan",
-        ownerOr: "ମନୋଜ କୁମାର ପ୍ରଧାନ",
-        cat: "services",
-        sub: "legal",
-        city: "Bhubaneswar",
-        phone: "9861054321",
-        offerEn: "Free income certificate & scholarship document verification assistance.",
-        offerOr: "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ବୃତ୍ତି ପ୍ରମାଣପତ୍ର ଯାଞ୍ଚ ପାଇଁ ମାଗଣା ସହାୟତା।",
-        verified: true
-      },
-      {
-        id: "BIZ-03",
-        nameEn: "Kalinga Handloom & Silk Emporium",
-        nameOr: "କଳିଙ୍ଗ ହସ୍ତତନ୍ତ ଓ ପାଟ ବସ୍ତ୍ରାଳୟ",
-        ownerEn: "Sushanta Behera",
-        ownerOr: "ସୁଶାନ୍ତ ବେହେରା",
-        cat: "retail",
-        sub: "textile",
-        city: "Cuttack",
-        phone: "9438098765",
-        offerEn: "Special wedding saree & dhoti packages for Balasi Matrimony families.",
-        offerOr: "ବିବାହ ଶାଢ଼ୀ ଓ ପାଟ ବସ୍ତ୍ର କିଣାକିଣିରେ ସ୍ୱତନ୍ତ୍ର ରିହାତି।",
-        verified: true
-      },
-      {
-        id: "BIZ-04",
-        nameEn: "Shree Jagannath Catering & Events",
-        nameOr: "ଶ୍ରୀ ଜଗନ୍ନାଥ କ୍ୟାଟରିଂ ଓ ଇଭେଣ୍ଟସ୍",
-        ownerEn: "Prakash Chandra Beheruka",
-        ownerOr: "ପ୍ରକାଶ ଚନ୍ଦ୍ର ବେହେରୁକା",
-        cat: "services",
-        sub: "catering",
-        city: "Aska",
-        phone: "9937123456",
-        offerEn: "Traditional Odia feast & wedding mandap decoration across Ganjam.",
-        offerOr: "ବିବାହ ଓ ବ୍ରତଘର ପାଇଁ ପାରମ୍ପରିକ ଓଡ଼ିଆ ଭୋଜି ଓ ସାଜସଜ୍ଜା।",
-        verified: true
+    function requireUserLogin(actionLabel) {
+      if (currentUser) return true;
+      showToast(
+        lang === "en"
+          ? `Please login (Email or Mobile) first to ${actionLabel}.`
+          : `${actionLabel} ପାଇଁ ପ୍ରଥମେ ଇମେଲ୍ କିମ୍ବା ମୋବାଇଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।`
+      );
+      handleUserAuthButton();
+      return false;
+    }
+
+    function switchAuthTab(tab) {
+      authModalTab = tab;
+      handleUserAuthButton();
+    }
+
+    function switchSection(sec) {
+      activeSection = sec;
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.remove("bg-white", "text-orange-700");
+        btn.classList.add("text-orange-100");
+      });
+      const activeBtn = document.getElementById("tab-" + sec);
+      if (activeBtn) {
+        activeBtn.classList.add("bg-white", "text-orange-700");
+        activeBtn.classList.remove("text-orange-100");
       }
-    ];
-
-    // --- ODIA CALENDAR & PANJIKA DATA (DECEMBER 2026) ---
-    const dec2026Panjika = {
-      1:  { tithiEn: "Margasira Krishna Saptami", tithiOr: "ମାର୍ଗଶିର କୃଷ୍ଣ ସପ୍ତମୀ", tag: "", noteEn: "Regular Day", noteOr: "ସାଧାରଣ ଦିବସ", rahu: "03:00 PM - 04:30 PM", muhurta: "09:15 AM - 11:30 AM" },
-      3:  { tithiEn: "Margasira Krishna Navami • Manabasa Gurubara", tithiOr: "ମାର୍ଗଶିର କୃଷ୍ଣ ନବମୀ • ମାଣବସା ଗୁରୁବାର", tag: "festival", noteEn: "2nd Manabasa Gurubara (Lakshmi Puja)", noteOr: "ଦ୍ୱିତୀୟ ମାଣବସା ଗୁରୁବାର (ମା' ଲକ୍ଷ୍ମୀ ପୂଜା)", rahu: "01:30 PM - 03:00 PM", muhurta: "06:30 AM - 10:15 AM" },
-      5:  { tithiEn: "Margasira Krishna Ekadashi", tithiOr: "ମାର୍ଗଶିର କୃଷ୍ଣ ଏକାଦଶୀ", tag: "ekadashi", noteEn: "Utpanna Ekadashi Vrata", noteOr: "ଉତ୍ପନ୍ନା ଏକାଦଶୀ ବ୍ରତ", rahu: "09:00 AM - 10:30 AM", muhurta: "07:45 AM - 10:00 AM" },
-      8:  { tithiEn: "Margasira Amavasya", tithiOr: "ମାର୍ଗଶିର ଅମାବାସ୍ୟା", tag: "festival", noteEn: "Amavasya • Pitru Tarpan", noteOr: "ଅମାବାସ୍ୟା • ପିତୃ ତର୍ପଣ", rahu: "03:00 PM - 04:30 PM", muhurta: "08:00 AM - 10:30 AM" },
-      10: { tithiEn: "Margasira Shukla Dwitiya • Manabasa Gurubara", tithiOr: "ମାର୍ଗଶିର ଶୁକ୍ଳ ଦ୍ୱିତୀୟା • ମାଣବସା ଗୁରୁବାର", tag: "festival", noteEn: "3rd Manabasa Gurubara • Shubha Bibaha", noteOr: "ତୃତୀୟ ମାଣବସା ଗୁରୁବାର • ଶୁଭ ବିବାହ", rahu: "01:30 PM - 03:00 PM", muhurta: "07:10 AM - 11:00 AM" },
-      14: { tithiEn: "Margasira Shukla Shashthi • Prathamastami", tithiOr: "ମାର୍ଗଶିର ଶୁକ୍ଳ ଷଷ୍ଠୀ • ଓଢ଼ଣ ଷଷ୍ଠୀ", tag: "marriage", noteEn: "Odhana Shashthi • Auspicious Marriage Date", noteOr: "ଓଢ଼ଣ ଷଷ୍ଠୀ • ଶୁଭ ବିବାହ ତିଥି", rahu: "07:30 AM - 09:00 AM", muhurta: "09:30 AM - 12:15 PM" },
-      16: { tithiEn: "Dhanu Sankranti • Margasira Shukla Ashtami", tithiOr: "ଧନୁ ସଂକ୍ରାନ୍ତି • ମାର୍ଗଶିର ଶୁକ୍ଳ ଅଷ୍ଟମୀ", tag: "festival", noteEn: "Dhanu Sankranti • Pahili Bhoga Begins", noteOr: "ଧନୁ ସଂକ୍ରାନ୍ତି • ଶ୍ରୀମନ୍ଦିରରେ ପହିଲି ଭୋଗ ଆରମ୍ଭ", rahu: "12:00 PM - 01:30 PM", muhurta: "06:45 AM - 09:30 AM" },
-      17: { tithiEn: "Margasira Shukla Navami • Last Manabasa Gurubara", tithiOr: "ମାର୍ଗଶିର ଶୁକ୍ଳ ନବମୀ • ଶେଷ ମାଣବସା ଗୁରୁବାର", tag: "festival", noteEn: "Final Manabasa Gurubara • Nakshatra: Uttara Bhadrapada", noteOr: "ଶେଷ ମାଣବସା ଗୁରୁବାର • ନକ୍ଷତ୍ର: ଉତ୍ତର ଭାଦ୍ରପଦ", rahu: "01:30 PM - 03:00 PM", muhurta: "08:20 AM - 11:10 AM" },
-      20: { tithiEn: "Margasira Shukla Ekadashi • Vaikuntha Ekadashi", tithiOr: "ମାର୍ଗଶିର ଶୁକ୍ଳ ଏକାଦଶୀ • ବୈକୁଣ୍ଠ ଏକାଦଶୀ", tag: "ekadashi", noteEn: "Mokshada / Vaikuntha Ekadashi • Gita Jayanti", noteOr: "ମୋକ୍ଷଦା / ବୈକୁଣ୍ଠ ଏକାଦଶୀ • ଗୀତା ଜୟନ୍ତୀ", rahu: "04:30 PM - 06:00 PM", muhurta: "07:30 AM - 10:40 AM" },
-      23: { tithiEn: "Margasira Purnima • Pandu Purnima", tithiOr: "ମାର୍ଗଶିର ପୂର୍ଣ୍ଣିମା • ପଣ୍ଡୁ ପୂର୍ଣ୍ଣିମା", tag: "festival", noteEn: "Pandu Purnima • Dattatreya Jayanti", noteOr: "ପଣ୍ଡୁ ପୂର୍ଣ୍ଣିମା • ଦତ୍ତାତ୍ରେୟ ଜୟନ୍ତୀ", rahu: "12:00 PM - 01:30 PM", muhurta: "08:00 AM - 11:20 AM" },
-      25: { tithiEn: "Pausha Krishna Dwitiya • Christmas Holiday", tithiOr: "ପୌଷ କୃଷ୍ଣ ଦ୍ୱିତୀୟା • ବଡ଼ଦିନ ଛୁଟି", tag: "holiday", noteEn: "Public Holiday • Pushya Nakshatra", noteOr: "ସରକାରୀ ଛୁଟି • ପୁଷ୍ୟା ନକ୍ଷତ୍ର", rahu: "10:30 AM - 12:00 PM", muhurta: "09:00 AM - 11:45 AM" },
-      28: { tithiEn: "Pausha Krishna Panchami • Balasi Mahasabha", tithiOr: "ପୌଷ କୃଷ୍ଣ ପଞ୍ଚମୀ • ବଳାସି ମହାସଭା", tag: "marriage", noteEn: "Annual Balasi Mahasabha & Shubha Muhurta", noteOr: "ବାର୍ଷିକ ବଳାସି ମହାସଭା ଓ ଶୁଭ ମୁହୂର୍ତ୍ତ", rahu: "07:30 AM - 09:00 AM", muhurta: "09:00 AM - 01:00 PM" }
-    };
-
-    // --- DAILY ODIA NEWS DATA ---
-    const newsData = [
-      {
-        id: "NW-1",
-        cat: "Community",
-        timeEn: "2 hours ago",
-        timeOr: "୨ ଘଣ୍ଟା ପୂର୍ବେ",
-        titleEn: "Balasi Scholarship 2026-27 Applications Open for +2 & Degree Students",
-        titleOr: "+୨ ଓ ସ୍ନାତକ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ବଳାସି ମେଧା ବୃତ୍ତି ଆବେଦନ ଆରମ୍ଭ",
-        summaryEn: "The Balasi Education Trust has invited online applications from meritorious students of the community before 25th December. Selected students will be felicitated at the Annual Mahasabha.",
-        summaryOr: "ବଳାସି ଶିକ୍ଷା ଟ୍ରଷ୍ଟ ପକ୍ଷରୁ ମେଧାବୀ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ଅନଲାଇନ୍ ଆବେଦନ ଆହ୍ୱାନ କରାଯାଇଛି। ଡିସେମ୍ବର ୨୫ ସୁଦ୍ଧା ଆବେଦନ କରିବାକୁ ଅନୁରୋଧ।"
-      },
-      {
-        id: "NW-2",
-        cat: "Odisha",
-        timeEn: "4 hours ago",
-        timeOr: "୪ ଘଣ୍ଟା ପୂର୍ବେ",
-        titleEn: "Pahili Bhoga Rituals Begin at Puri Srimandir on Dhanu Sankranti",
-        titleOr: "ଧନୁ ସଂକ୍ରାନ୍ତି ଅବସରରେ ଶ୍ରୀମନ୍ଦିରରେ ପହିଲି ଭୋଗ ନୀତି ଆରମ୍ଭ",
-        summaryEn: "Devotees thronged Puri Srimandir early morning as the sacred month-long Pahili Bhoga offering to Lord Jagannath commenced today and will continue till Makar Sankranti.",
-        summaryOr: "ପବିତ୍ର ଧନୁ ସଂକ୍ରାନ୍ତି ଅବସରରେ ଆଜିଠାରୁ ଶ୍ରୀମନ୍ଦିରରେ ମହାପ୍ରଭୁଙ୍କ ପହିଲି ଭୋଗ ନୀତି ଆରମ୍ଭ ହୋଇଛି। ଏହା ମକର ସଂକ୍ରାନ୍ତି ପର୍ଯ୍ୟନ୍ତ ଚାଲିବ।"
-      },
-      {
-        id: "NW-3",
-        cat: "Agriculture",
-        timeEn: "6 hours ago",
-        timeOr: "୬ ଘଣ୍ଟା ପୂର୍ବେ",
-        titleEn: "Odisha Paddy Procurement & Rabi Crop Advisory for Ganjam & Coastal Districts",
-        titleOr: "ଧାନ ସଂଗ୍ରହ ଓ ରବି ଫସଲ ପାଇଁ ଗଞ୍ଜାମ ଓ ଉପକୂଳ ଚାଷୀଙ୍କୁ ପରାମର୍ଶ",
-        summaryEn: "Agriculture department advises farmers on moisture management during winter fog and announces smooth token disbursement at local mandis.",
-        summaryOr: "ଶୀତଦିନିଆ କୁହୁଡ଼ିରୁ ରବି ଫସଲ ରକ୍ଷା କରିବା ପାଇଁ କୃଷି ବିଭାଗ ପକ୍ଷରୁ ପରାମର୍ଶ ଜାରି କରାଯାଇଛି ଏବଂ ମଣ୍ଡିରେ ଧାନ ବିକ୍ରି ବ୍ୟବସ୍ଥା ତ୍ୱରାନ୍ୱିତ ହୋଇଛି।"
-      },
-      {
-        id: "NW-4",
-        cat: "Education",
-        timeEn: "Yesterday",
-        timeOr: "ଗତକାଲି",
-        titleEn: "OSSC & Odisha Govt Recruitment Calendar Released for Upcoming Posts",
-        titleOr: "ଆଗାମୀ ସରକାରୀ ନିଯୁକ୍ତି ପାଇଁ OSSC ପରୀକ୍ଷା କ୍ୟାଲେଣ୍ଡର ପ୍ରକାଶିତ",
-        summaryEn: "Candidates preparing for state competitive exams can check subject-wise syllabus and preliminary exam dates on the official portal.",
-        summaryOr: "ରାଜ୍ୟ ସରକାରୀ ଚାକିରି ପାଇଁ ପ୍ରସ୍ତୁତ ହେଉଥିବା ପରୀକ୍ଷାର୍ଥୀଙ୍କ ନିମନ୍ତେ ବିଭିନ୍ନ ପଦବୀର ପରୀକ୍ଷା ତାରିଖ ଘୋଷଣା କରାଯାଇଛି।"
+      renderSection();
+    }
+    function handleUserAuthButton() {
+      if (currentUser) {
+        const displayId = currentUser.email
+          ? `Email: <span class="font-bold text-slate-900">${escapeHtml(currentUser.email)}</span>`
+          : `Mobile: <span class="font-bold text-slate-900">${escapeHtml(maskPhoneLast5(currentUser.phoneNumber))}</span>`;
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">👤 Member Account</h3>
+            <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">${displayId}</p>
+          <button onclick="logoutUser()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Sign Out</button>
+        `);
+        return;
       }
-    ];
 
-    // --- FILTER STATES ---
-    let memberSearch = "";
-    let memberBloodFilter = "ALL";
-    let matrimonyFilter = "ALL";
-    let bizCatFilter = "ALL";
-    let bizSubFilter = "ALL";
-    let bizCityFilter = "ALL";
-    let newsCatFilter = "ALL";
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-slate-900">👤 Balasi Member Login</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
+        </div>
 
-    // --- ADMIN AUTH & CONTROLS ---
-    function handleAdminButton() {
-      if (isAdmin) {
-        logoutAdmin();
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-3 text-xs font-bold">
+          <button type="button" onclick="switchAuthTab('email')" class="py-2 rounded-lg transition cursor-pointer ${authModalTab === 'email' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500'}">✉️ Email</button>
+          <button type="button" onclick="switchAuthTab('phone')" class="py-2 rounded-lg transition cursor-pointer ${authModalTab === 'phone' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500'}">📱 Mobile OTP</button>
+        </div>
+
+        ${authModalTab === "email" ? `
+          <form onsubmit="loginOrSignupUser(event)" class="space-y-2.5 text-xs">
+            <input required id="user-email-input" type="email" placeholder="Email address" class="w-full border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-orange-600" />
+            <input required id="user-pass-input" type="password" minlength="6" placeholder="Password (min 6 chars)" class="w-full border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-orange-600" />
+            <div class="flex gap-2 pt-1">
+              <button type="submit" name="mode" value="login" class="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl cursor-pointer">Login</button>
+              <button type="submit" name="mode" value="signup" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl cursor-pointer">Create Account</button>
+            </div>
+          </form>
+        ` : `
+          <form onsubmit="sendPhoneSignInOTP(event)" class="space-y-2.5 text-xs">
+            <input required id="signin-phone-input" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit Mobile Number (+91)" class="w-full border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-orange-600" />
+            <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl cursor-pointer">Send OTP</button>
+          </form>
+          <form id="signin-otp-form" onsubmit="confirmPhoneSignInOTP(event)" class="hidden space-y-2.5 text-xs mt-3 pt-3 border-t border-slate-100">
+            <input required id="signin-otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" class="w-full border border-slate-300 rounded-xl p-2.5 text-center font-bold tracking-widest focus:outline-none focus:border-emerald-600" />
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl cursor-pointer">Verify OTP & Login</button>
+          </form>
+        `}
+      `);
+    }
+
+    function handleAdminAuthButton() {
+      if (currentUser && isAdmin) {
+        switchSection("admin");
         return;
       }
       openModal(`
@@ -552,1118 +269,495 @@
           <h3 class="text-base font-bold text-slate-900">🛡️ Committee Admin Login</h3>
           <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
         </div>
-        <p class="text-xs text-slate-500 mb-3">Enter the Balasi Committee PIN to approve members, verify biodatas, post official news/events, and manage mediation cases.</p>
-        <form onsubmit="verifyAdminPin(event)" class="space-y-3 text-xs">
-          <input required id="admin-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (Demo: 2026)" class="w-full border border-slate-300 rounded-xl p-3 text-center text-base font-bold tracking-widest focus:outline-none focus:border-orange-600" />
-          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl cursor-pointer">Unlock Admin Controls</button>
+        <p class="text-[11px] text-slate-500 mb-3">Authorized committee members only (verified via balasi_admins).</p>
+        <form onsubmit="loginAdmin(event)" class="space-y-2.5 text-xs">
+          <input required id="admin-email-input" type="email" placeholder="Admin Email" class="w-full border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-amber-600" />
+          <input required id="admin-pass-input" type="password" placeholder="Admin Password" class="w-full border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-amber-600" />
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl cursor-pointer">Verify & Open Admin Panel</button>
         </form>
       `);
-      setTimeout(() => document.getElementById('admin-pin-input')?.focus(), 100);
     }
-
-    function verifyAdminPin(e) {
+    async function loginOrSignupUser(e) {
       e.preventDefault();
-      const entered = document.getElementById('admin-pin-input').value.trim();
-      if (entered === ADMIN_PIN) {
-        isAdmin = true;
+      const email = document.getElementById("user-email-input").value.trim();
+      const pass = document.getElementById("user-pass-input").value;
+      const mode = e.submitter?.value || "login";
+      try {
+        if (mode === "signup") {
+          await auth.createUserWithEmailAndPassword(email, pass);
+          showToast(lang === "en" ? "Member account created!" : "ସଦସ୍ୟ ଆକାଉଣ୍ଟ ପ୍ରସ୍ତୁତ ହେଲା!");
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass);
+          showToast(lang === "en" ? "Logged in successfully!" : "ସଫଳତାର ସହ ଲଗଇନ୍ ହେଲା!");
+        }
         closeModal();
-        updateAdminUI();
-        renderView();
-        showToast(lang === 'en' ? 'Admin Mode Unlocked!' : 'ଆଡମିନ୍ ମୋଡ୍ ସକ୍ରିୟ ହେଲା!');
-      } else {
-        showToast(lang === 'en' ? 'Incorrect PIN! Try 2026.' : 'ଭୁଲ୍ PIN! ୨୦୨୬ ଦିଅନ୍ତୁ।');
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
-    function logoutAdmin() {
-      isAdmin = false;
-      updateAdminUI();
-      renderView();
-      showToast(lang === 'en' ? 'Admin Mode Locked' : 'ଆଡମିନ୍ ମୋଡ୍ ବନ୍ଦ ହେଲା');
-    }
-
-    function updateAdminUI() {
-      const btn = document.getElementById('admin-btn');
-      const icon = document.getElementById('admin-icon');
-      const banner = document.getElementById('admin-banner');
-      if (isAdmin) {
-        btn.className = "flex items-center gap-1 bg-slate-900 text-amber-300 border border-amber-400/50 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer shadow-xs";
-        icon.textContent = "🛡️";
-        banner.classList.remove('hidden');
-      } else {
-        btn.className = "flex items-center gap-1 bg-black/25 hover:bg-black/35 border border-white/25 rounded-full px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer";
-        icon.textContent = "🔒";
-        banner.classList.add('hidden');
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const email = document.getElementById("admin-email-input").value.trim();
+      const pass = document.getElementById("admin-pass-input").value;
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const ok = await checkAdminStatus(cred.user);
+        if (!ok) {
+          await auth.signOut();
+          showToast("Not authorized as Committee Admin.");
+          return;
+        }
+        closeModal();
+        showToast("Committee Admin verified!");
+        switchSection("admin");
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
-    function getPendingCount() {
-      const pMembers = membersData.filter(m => !m.verified).length;
-      const pMatrimony = matrimonyData.filter(m => !m.verified).length;
-      const pScholar = scholarshipApps.filter(s => s.status === "Under Review").length;
-      const pBiz = businessesData.filter(b => !b.verified).length;
-      return pMembers + pMatrimony + pScholar + pBiz;
-    }
-
-    // --- CORE UI FUNCTIONS ---
-    function toggleLanguage() {
-      lang = lang === 'en' ? 'or' : 'en';
-      const enPill = document.getElementById('lang-en-pill');
-      const orPill = document.getElementById('lang-or-pill');
-      if (lang === 'en') {
-        enPill.className = "px-2 py-1 rounded-full text-[11px] font-bold bg-white text-orange-700 shadow-sm transition-all";
-        orPill.className = "px-2 py-1 rounded-full text-[11px] font-bold text-white odia-text transition-all";
-      } else {
-        orPill.className = "px-2 py-1 rounded-full text-[11px] font-bold bg-white text-orange-700 shadow-sm odia-text transition-all";
-        enPill.className = "px-2 py-1 rounded-full text-[11px] font-bold text-white transition-all";
+    async function sendPhoneSignInOTP(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("signin-phone-input").value.replace(/\D/g, "");
+      if (rawPhone.length !== 10) {
+        showToast("Enter a valid 10-digit mobile number.");
+        return;
       }
-      document.getElementById('header-tagline').textContent = i18n[lang].tagline;
-      renderNav();
-      renderView();
+      try {
+        const appVerifier = getRecaptchaVerifier();
+        pendingPhoneConfirmation = await auth.signInWithPhoneNumber("+91" + rawPhone, appVerifier);
+        document.getElementById("signin-otp-form")?.classList.remove("hidden");
+        showToast(lang === "en" ? "OTP sent to your mobile!" : "ମୋବାଇଲକୁ OTP ପଠାଗଲା!");
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 2800);
+    async function confirmPhoneSignInOTP(e) {
+      e.preventDefault();
+      const code = document.getElementById("signin-otp-input").value.trim();
+      if (!pendingPhoneConfirmation) return;
+      try {
+        await pendingPhoneConfirmation.confirm(code);
+        pendingPhoneConfirmation = null;
+        closeModal();
+        showToast(lang === "en" ? "Logged in with Mobile!" : "ମୋବାଇଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ ହେଲା!");
+      } catch (err) {
+        showToast("Invalid OTP: " + err.message);
+      }
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      renderNav();
-      renderView();
-      document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+    async function logoutUser() {
+      await auth.signOut();
+      closeModal();
+      showToast(lang === "en" ? "Signed out." : "ସାଇନ୍ ଆଉଟ୍ ହେଲା।");
     }
 
-    function renderNav() {
-      const t = i18n[lang];
-      const items = [
-        { id: 'home', label: t.navHome, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />` },
-        { id: 'members', label: t.navMembers, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />` },
-        { id: 'events', label: t.navEvents, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />` },
-        { id: 'scholar', label: t.navScholar, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />` },
-        { id: 'matrimony', label: t.navMatrimony, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />` },
-        { id: 'mediation', label: t.navMediation, icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />` }
-      ];
-
-      document.getElementById('bottom-nav').innerHTML = items.map(item => {
-        const isActive = activeTab === item.id;
-        return `
-          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center py-1 rounded-xl transition cursor-pointer ${isActive ? 'text-orange-700 bg-orange-50/90' : 'text-slate-500 hover:text-orange-600'}">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${item.icon}</svg>
-            <span class="text-[10px] font-semibold leading-tight truncate max-w-full px-0.5 ${lang === 'or' ? 'odia-text' : ''}">${item.label}</span>
-          </button>
-        `;
-      }).join('');
+    async function checkAdminStatus(user) {
+      if (!user) return false;
+      try {
+        const doc = await db.collection("balasi_admins").doc(user.uid).get();
+        return doc.exists && doc.data().active === true;
+      } catch {
+        return false;
+      }
     }
-    function renderView() {
-      const container = document.getElementById('main-content');
-      if (activeTab === 'home') container.innerHTML = getHomeHTML();
-      else if (activeTab === 'members') container.innerHTML = getMembersHTML();
-      else if (activeTab === 'events') container.innerHTML = getEventsHTML();
-      else if (activeTab === 'scholar') container.innerHTML = getScholarHTML();
-      else if (activeTab === 'matrimony') container.innerHTML = getMatrimonyHTML();
-      else if (activeTab === 'mediation') container.innerHTML = getMediationHTML();
-      else if (activeTab === 'business') container.innerHTML = getBusinessHTML();
-      else if (activeTab === 'calendar') container.innerHTML = getCalendarHTML();
-      else if (activeTab === 'news') container.innerHTML = getNewsHTML();
-    }
+    async function renderSection() {
+      const container = document.getElementById("section-content");
+      if (!container) return;
+      container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Loading...</p>`;
 
-    // --- 1. HOME VIEW ---
-    function getHomeHTML() {
-      const t = i18n[lang];
-      const topEvent = eventsData[0];
-      const topNews = newsData[0];
-      const todayP = dec2026Panjika[17];
-      const verifiedMembersCount = membersData.filter(m => m.verified).length;
-      const pendingTotal = getPendingCount();
-
-      const services = [
-        { tab: 'members', title: lang === 'en' ? 'Member Registry' : 'ସଦସ୍ୟ ପଞ୍ଜୀକରଣ', sub: lang === 'en' ? `${verifiedMembersCount} Verified` : `${verifiedMembersCount} ଯାଞ୍ଚ ସଦସ୍ୟ`, color: 'bg-blue-50 text-blue-700 border-blue-100', emoji: '👨‍👩‍👧‍👦' },
-        { tab: 'business', title: lang === 'en' ? 'Business & Shops' : 'ବ୍ୟବସାୟ ତାଲିକା', sub: lang === 'en' ? '4 Categories' : '୪ଟି ବର୍ଗ', color: 'bg-teal-50 text-teal-700 border-teal-100', emoji: '🏪' },
-        { tab: 'calendar', title: lang === 'en' ? 'Odia Panjika' : 'ଓଡ଼ିଆ ପଞ୍ଜିକା', sub: lang === 'en' ? 'Tithi & Muhurta' : 'ତିଥି ଓ ମୁହୂର୍ତ୍ତ', color: 'bg-amber-50 text-amber-800 border-amber-200', emoji: '🗓️' },
-        { tab: 'news', title: lang === 'en' ? 'Odia News' : 'ଦୈନିକ ଖବର', sub: lang === 'en' ? 'Odisha & Samaja' : 'ଓଡ଼ିଶା ଓ ସମାଜ', color: 'bg-red-50 text-red-700 border-red-100', emoji: '📰' },
-        { tab: 'scholar', title: lang === 'en' ? 'Scholarships' : 'ମେଧା ବୃତ୍ତି', sub: lang === 'en' ? '2026-27 Open' : 'ଆବେଦନ ଚାଲୁଛି', color: 'bg-emerald-50 text-emerald-700 border-emerald-100', emoji: '🎓' },
-        { tab: 'matrimony', title: lang === 'en' ? 'Matrimony' : 'ବିବାହ ପ୍ରସ୍ତାବ', sub: lang === 'en' ? 'Verified Biodata' : 'ଯାଞ୍ଚ ପ୍ରୋଫାଇଲ୍', color: 'bg-rose-50 text-rose-700 border-rose-100', emoji: '💍' },
-        { tab: 'events', title: lang === 'en' ? 'Events & Meets' : 'କାର୍ଯ୍ୟକ୍ରମ', sub: lang === 'en' ? 'Mahasabha' : 'ମହାସଭା ସୂଚନା', color: 'bg-purple-50 text-purple-700 border-purple-100', emoji: '🪔' },
-        { tab: 'mediation', title: lang === 'en' ? 'Dispute Support' : 'ବିବାଦ ସମାଧାନ', sub: lang === 'en' ? '100% Private' : 'ଗୋପନୀୟ ପରାମର୍ଶ', color: 'bg-slate-100 text-slate-700 border-slate-200', emoji: '🤝' }
-      ];
-
-      return `
-        <div class="space-y-4 animate-fade">
-          ${isAdmin ? `
-            <div class="bg-slate-900 text-white rounded-2xl p-3.5 border border-amber-400/40 shadow-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-300">🛡️ Committee Moderation Queue</span>
-                <span class="bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">${pendingTotal} Pending</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 mt-2.5 text-center text-[11px]">
-                <button onclick="switchTab('members')" class="bg-white/10 hover:bg-white/20 rounded-xl p-2 cursor-pointer">
-                  <div class="font-bold text-sm text-white">${membersData.filter(m=>!m.verified).length}</div>
-                  <div class="text-slate-300">Members</div>
-                </button>
-                <button onclick="switchTab('matrimony')" class="bg-white/10 hover:bg-white/20 rounded-xl p-2 cursor-pointer">
-                  <div class="font-bold text-sm text-white">${matrimonyData.filter(m=>!m.verified).length}</div>
-                  <div class="text-slate-300">Biodatas</div>
-                </button>
-                <button onclick="switchTab('mediation')" class="bg-white/10 hover:bg-white/20 rounded-xl p-2 cursor-pointer">
-                  <div class="font-bold text-sm text-white">${Object.keys(casesDB).length}</div>
-                  <div class="text-slate-300">Nyaya Cases</div>
-                </button>
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Hero Card -->
-          <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100/70 border border-orange-200/80 rounded-2xl p-4 shadow-xs relative overflow-hidden">
-            <div class="relative z-10">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-orange-700 bg-orange-200/60 px-2.5 py-0.5 rounded-full mb-2">
-                ${lang === 'en' ? 'Balasi • ବଳାସି' : 'ବଳାସି • Aseema bala'}
-              </span>
-              <h2 class="text-lg font-bold text-slate-900 leading-snug ${lang === 'or' ? 'odia-text' : ''}">${t.welcomeTitle}</h2>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed ${lang === 'or' ? 'odia-text' : ''}">${t.welcomeSub}</p>
-              <div class="mt-3 flex gap-2">
-                <button onclick="openMemberModal()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">
-                  ${t.registerMemberBtn}
-                </button>
-                <button onclick="switchTab('calendar')" class="bg-white hover:bg-orange-50 text-orange-800 border border-orange-200 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">
-                  🗓️ ${lang === 'en' ? 'Panjika' : 'ପଞ୍ଜିକା'}
-                </button>
-              </div>
-            </div>
+      if (activeSection === "members") {
+        let html = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">${lang === "en" ? "Verified Members" : "ସତ୍ୟାପିତ ସଦସ୍ୟ"}</h2>
+            <button onclick="openAddMemberModal()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">+ Register</button>
           </div>
+        `;
+        try {
+          const snap = await db.collection("balasi_members").where("verified", "==", true).get();
+          if (snap.empty) {
+            html += `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-slate-500">No verified members yet.</div>`;
+          } else {
+            html += `<div class="grid sm:grid-cols-2 gap-3">`;
+            snap.forEach(doc => {
+              const d = doc.data();
+              html += `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <p class="font-bold text-sm text-slate-900">${escapeHtml(d.name)}</p>
+                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(d.village || "")}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">📞 ${escapeHtml(maskPhoneLast5(d.phone))}</p>
+                </div>`;
+            });
+            html += `</div>`;
+          }
+        } catch (err) {
+          html += `<p class="text-xs text-red-600">${escapeHtml(err.message)}</p>`;
+        }
+        container.innerHTML = html;
+      }
 
-          <!-- Daily Panjika & News Quick Strip -->
-          <div class="grid grid-cols-1 gap-2.5">
-            <div onclick="switchTab('calendar')" class="bg-white border border-amber-200 rounded-2xl p-3.5 shadow-xs flex items-center justify-between cursor-pointer hover:border-amber-400 transition">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-900 flex flex-col items-center justify-center shrink-0 border border-amber-200">
-                  <span class="text-[10px] font-bold uppercase">DEC</span>
-                  <span class="text-lg font-extrabold leading-none">17</span>
-                </div>
+      else if (activeSection === "matrimony") {
+        if (!currentUser) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3"><p class="text-sm font-bold text-slate-800">Matrimony profiles are for signed-in members.</p><button onclick="handleUserAuthButton()" class="bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Login to View</button></div>`;
+          return;
+        }
+        let html = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">${lang === "en" ? "Matrimony Biodatas" : "ବିବାହ ବାୟୋଡାଟା"}</h2>
+            <button onclick="openAddMatrimonyModal()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">+ Add Biodata</button>
+          </div>
+        `;
+        try {
+          const snap = await db.collection("balasi_matrimony").where("verified", "==", true).get();
+          if (snap.empty) {
+            html += `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-slate-500">No verified biodatas yet.</div>`;
+          } else {
+            html += `<div class="grid sm:grid-cols-2 gap-3">`;
+            snap.forEach(doc => {
+              const d = doc.data();
+              html += `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <p class="font-bold text-sm text-slate-900">${escapeHtml(d.name)} (${escapeHtml(d.age || "")})</p>
+                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(d.education || "")} &bull; ${escapeHtml(d.village || "")}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">📞 ${escapeHtml(maskPhoneLast5(d.phone))}</p>
+                </div>`;
+            });
+            html += `</div>`;
+          }
+        } catch (err) {
+          html += `<p class="text-xs text-red-600">${escapeHtml(err.message)}</p>`;
+        }
+        container.innerHTML = html;
+      }
+
+      else if (activeSection === "cases") {
+        if (!currentUser) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3"><p class="text-sm font-bold text-slate-800">Nyaya Mediation is confidential. Please login to submit or view your cases.</p><button onclick="handleUserAuthButton()" class="bg-orange-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">Login</button></div>`;
+          return;
+        }
+        let html = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">${lang === "en" ? "Nyaya Mediation Cases" : "ନ୍ୟାୟ ମଧ୍ୟସ୍ଥତା"}</h2>
+            <button onclick="openAddCaseModal()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">+ File Case</button>
+          </div>
+        `;
+        try {
+          const query = isAdmin ? db.collection("balasi_cases") : db.collection("balasi_cases").where("ownerUid", "==", currentUser.uid);
+          const snap = await query.get();
+          if (snap.empty) {
+            html += `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-slate-500">No mediation cases found.</div>`;
+          } else {
+            html += `<div class="space-y-3">`;
+            snap.forEach(doc => {
+              const d = doc.data();
+              html += `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <div class="flex items-center justify-between">
+                    <p class="font-bold text-sm text-slate-900">${escapeHtml(d.title)}</p>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d.resolved ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${d.resolved ? "Resolved" : "Open"}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(d.details)}</p>
+                </div>`;
+            });
+            html += `</div>`;
+          }
+        } catch (err) {
+          html += `<p class="text-xs text-red-600">${escapeHtml(err.message)}</p>`;
+        }
+        container.innerHTML = html;
+      }
+      else if (["events", "news", "businesses", "scholarships", "notices"].includes(activeSection)) {
+        const meta = {
+          events: { col: "balasi_events", en: "Events", or: "କାର୍ଯ୍ୟକ୍ରମ" },
+          news: { col: "balasi_news", en: "Community News", or: "ସମାଜ ଖବର" },
+          businesses: { col: "balasi_businesses", en: "Businesses", or: "ବ୍ୟବସାୟ" },
+          scholarships: { col: "balasi_scholarships", en: "Scholarships", or: "ଛାତ୍ରବୃତ୍ତି" },
+          notices: { col: "balasi_notices", en: "Official Notices", or: "ସୂଚନା" }
+        }[activeSection];
+
+        let html = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">${lang === "en" ? meta.en : meta.or}</h2>
+            ${isAdmin ? `<button onclick="openSimplePostModal('${meta.col}','${meta.en}')" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">+ Add ${meta.en}</button>` : ""}
+          </div>
+        `;
+        try {
+          const snap = await db.collection(meta.col).get();
+          if (snap.empty) {
+            html += `<div class="bg-white rounded-2xl border border-slate-200 p-5 text-center text-xs text-slate-500">No ${meta.en.toLowerCase()} posted yet.</div>`;
+          } else {
+            html += `<div class="space-y-3">`;
+            snap.forEach(doc => {
+              const d = doc.data();
+              html += `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-sm text-slate-900">${escapeHtml(d.title)}</p>
+                    <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(d.date || "")} ${d.location ? "&bull; " + escapeHtml(d.location) : ""}</p>
+                    ${d.detail ? `<p class="text-xs text-slate-700 mt-1">${escapeHtml(d.detail)}</p>` : ""}
+                    ${d.phone ? `<p class="text-[11px] text-slate-500 mt-1">📞 ${escapeHtml(maskPhoneLast5(d.phone))}</p>` : ""}
+                  </div>
+                  ${isAdmin ? `<button onclick="deleteDoc('${meta.col}','${doc.id}')" class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Delete</button>` : ""}
+                </div>`;
+            });
+            html += `</div>`;
+          }
+        } catch (err) {
+          html += `<p class="text-xs text-red-600">${escapeHtml(err.message)}</p>`;
+        }
+        container.innerHTML = html;
+      }
+
+      else if (activeSection === "panjika") {
+        let html = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">${lang === "en" ? "Odia Panjika" : "ଓଡ଼ିଆ ପାଞ୍ଜି"}</h2>
+            ${isAdmin ? `<button onclick="openSimplePostModal('balasi_panjika','Panjika Entry')" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">+ Add Entry</button>` : ""}
+          </div>
+          <div class="space-y-3">
+        `;
+        ODIA_PANJIKA_ITEMS.forEach(item => {
+          html += `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <p class="font-bold text-sm text-slate-900">${escapeHtml(lang === "or" ? item.or : item.en)}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(item.date)} &bull; ${escapeHtml(lang === "or" ? item.detailOr : item.detailEn)}</p>
+            </div>`;
+        });
+        try {
+          const snap = await db.collection("balasi_panjika").get();
+          snap.forEach(doc => {
+            const d = doc.data();
+            html += `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-start justify-between gap-2">
                 <div>
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 ${lang === 'or' ? 'odia-text' : ''}">${t.todayPanjika}</span>
-                  <h4 class="text-xs font-bold text-slate-900 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? todayP.tithiEn : todayP.tithiOr}</h4>
-                  <p class="text-[11px] text-slate-500 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? todayP.noteEn : todayP.noteOr}</p>
+                  <p class="font-bold text-sm text-slate-900">${escapeHtml(d.title)}</p>
+                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(d.date || "")} ${d.detail ? "&bull; " + escapeHtml(d.detail) : ""}</p>
                 </div>
-              </div>
-              <span class="text-amber-600 font-bold text-sm">›</span>
-            </div>
-
-            <div onclick="switchTab('news')" class="bg-white border border-red-100 rounded-2xl p-3 shadow-xs flex items-center gap-2.5 cursor-pointer hover:border-red-300 transition">
-              <span class="bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg shrink-0 ${lang === 'or' ? 'odia-text' : ''}">
-                ${lang === 'en' ? 'NEWS' : 'ଖବର'}
-              </span>
-              <p class="text-xs font-semibold text-slate-800 truncate flex-1 ${lang === 'or' ? 'odia-text' : ''}">
-                ${lang === 'en' ? topNews.titleEn : topNews.titleOr}
-              </p>
-              <span class="text-slate-400 font-bold text-sm">›</span>
-            </div>
-          </div>
-
-          <!-- 8-Service Quick Grid -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-bold text-slate-800 ${lang === 'or' ? 'odia-text' : ''}">${t.quickServices}</h3>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              ${services.map(s => `
-                <button onclick="switchTab('${s.tab}')" class="flex items-center gap-2.5 p-3 rounded-2xl border ${s.color} text-left transition active:scale-[0.98] cursor-pointer shadow-2xs">
-                  <span class="text-xl">${s.emoji}</span>
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold leading-tight truncate ${lang === 'or' ? 'odia-text' : ''}">${s.title}</div>
-                    <div class="text-[10px] opacity-80 mt-0.5 truncate ${lang === 'or' ? 'odia-text' : ''}">${s.sub}</div>
-                  </div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-
-          <!-- Featured Event -->
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold text-orange-600 uppercase tracking-wider ${lang === 'or' ? 'odia-text' : ''}">${t.upcomingHighlight}</span>
-              <button onclick="switchTab('events')" class="text-xs font-semibold text-slate-500 hover:text-orange-600 cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.viewAll} →</button>
-            </div>
-            <h4 class="text-sm font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? topEvent.titleEn : topEvent.titleOr}</h4>
-            <p class="text-xs text-slate-500 mt-1 ${lang === 'or' ? 'odia-text' : ''}">📅 ${lang === 'en' ? topEvent.dateEn : topEvent.dateOr}</p>
-            <p class="text-xs text-slate-500 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">📍 ${lang === 'en' ? topEvent.locEn : topEvent.locOr}</p>
-            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-600">${topEvent.count} ${lang === 'en' ? 'members attending' : 'ଜଣ ଯୋଗଦେବେ'}</span>
-              <button onclick="toggleRSVP(${topEvent.id})" class="text-xs font-bold px-3.5 py-1.5 rounded-xl transition cursor-pointer ${topEvent.rsvped ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-600 text-white'} ${lang === 'or' ? 'odia-text' : ''}">
-                ${topEvent.rsvped ? t.rsvpedBtn : t.rsvpBtn}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- 2. MEMBERS VIEW (WITH ADMIN APPROVAL) ---
-    function getMembersHTML() {
-      const t = i18n[lang];
-      const filtered = membersData.filter(m => {
-        if (!isAdmin && !m.verified) return false;
-        const q = memberSearch.toLowerCase();
-        const matchesQuery = m.nameEn.toLowerCase().includes(q) || m.nameOr.includes(memberSearch) || m.villageEn.toLowerCase().includes(q) || m.city.toLowerCase().includes(q);
-        const matchesBlood = memberBloodFilter === "ALL" || m.blood === memberBloodFilter;
-        return matchesQuery && matchesBlood;
-      });
-
-      return `
-        <div class="space-y-3.5 animate-fade">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${t.membersTitle}</h2>
-            <button onclick="openMemberModal()" class="bg-orange-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.registerMemberBtn}</button>
-          </div>
-
-          <div class="flex gap-2">
-            <input type="text" value="${memberSearch}" oninput="memberSearch=this.value; renderView()" placeholder="${t.searchPlaceholder}" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500" />
-            <select onchange="memberBloodFilter=this.value; renderView()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none">
-              <option value="ALL">${t.allBlood}</option>
-              ${['A+','A-','B+','B-','O+','O-','AB+','AB-'].map(bg => `<option value="${bg}" ${memberBloodFilter===bg?'selected':''}>${bg}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="space-y-2.5">
-            ${filtered.map(m => `
-              <div class="bg-white border ${m.verified ? 'border-slate-200/80' : 'border-amber-400 bg-amber-50/40'} rounded-2xl p-3.5 shadow-2xs">
-                <div class="flex items-start justify-between">
-                  <div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <h3 class="text-sm font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? m.nameEn : m.nameOr}</h3>
-                      ${m.verified
-                        ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-1.5 py-0.2 rounded-md">${t.verifiedBadge}</span>`
-                        : `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-1.5 py-0.2 rounded-md">${t.pendingBadge}</span>`
-                      }
-                    </div>
-                    <p class="text-xs text-slate-600 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? m.jobEn : m.jobOr} • <span class="font-medium">${m.city}</span></p>
-                    <p class="text-[11px] text-slate-500 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">🏡 ${lang === 'en' ? m.villageEn : m.villageOr} • 👨‍👩‍👧 ${m.family} ${lang === 'en' ? 'Members' : 'ସଦସ୍ୟ'}</p>
-                  </div>
-                  <span class="bg-red-50 text-red-700 border border-red-200 text-xs font-extrabold px-2.5 py-1 rounded-xl">${m.blood}</span>
-                </div>
-                ${isAdmin ? `
-                  <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex justify-end gap-2">
-                    ${!m.verified ? `<button onclick="approveMember(${m.id})" class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">✓ ${t.approveBtn}</button>` : ''}
-                    <button onclick="deleteMember(${m.id})" class="bg-red-100 text-red-700 text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">✕ ${t.rejectBtn}</button>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function approveMember(id) {
-      const m = membersData.find(x => x.id === id);
-      if (m) { m.verified = true; renderView(); showToast('Member verified & published!'); }
-    }
-    function deleteMember(id) {
-      const idx = membersData.findIndex(x => x.id === id);
-      if (idx > -1) { membersData.splice(idx, 1); renderView(); showToast('Member entry removed.'); }
-    }
-    // --- 3. EVENTS VIEW (ADMIN POST/DELETE) ---
-    function getEventsHTML() {
-      const t = i18n[lang];
-      return `
-        <div class="space-y-3.5 animate-fade">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${t.eventsTitle}</h2>
-            ${isAdmin
-              ? `<button onclick="openEventModal()" class="bg-orange-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.addEventBtn}</button>`
-              : `<span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-1 rounded-lg">🔒 Committee Posts</span>`
-            }
-          </div>
-          <div class="space-y-3">
-            ${eventsData.map(ev => `
-              <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-sm font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? ev.titleEn : ev.titleOr}</h3>
-                  ${isAdmin ? `<button onclick="deleteEvent(${ev.id})" class="text-red-600 text-xs font-bold px-2 py-0.5 bg-red-50 rounded-lg cursor-pointer">Delete</button>` : ''}
-                </div>
-                <div class="mt-1.5 space-y-0.5 text-xs text-slate-600 ${lang === 'or' ? 'odia-text' : ''}">
-                  <p>📅 ${lang === 'en' ? ev.dateEn : ev.dateOr}</p>
-                  <p>📍 ${lang === 'en' ? ev.locEn : ev.locOr}</p>
-                </div>
-                <p class="text-xs text-slate-500 mt-2 leading-relaxed ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? ev.descEn : ev.descOr}</p>
-                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-600">👥 ${ev.count} ${lang === 'en' ? 'Attending' : 'ଉପସ୍ଥିତ ରହିବେ'}</span>
-                  <button onclick="toggleRSVP(${ev.id})" class="text-xs font-bold px-4 py-1.5 rounded-xl transition cursor-pointer ${ev.rsvped ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-600 text-white'} ${lang === 'or' ? 'odia-text' : ''}">
-                    ${ev.rsvped ? t.rsvpedBtn : t.rsvpBtn}
-                  </button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function deleteEvent(id) {
-      const idx = eventsData.findIndex(x => x.id === id);
-      if (idx > -1) { eventsData.splice(idx, 1); renderView(); showToast('Event deleted.'); }
-    }
-
-    // --- 4. SCHOLARSHIP VIEW (ADMIN STATUS CONTROL) ---
-    function getScholarHTML() {
-      const t = i18n[lang];
-      return `
-        <div class="space-y-4 animate-fade">
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-            <h2 class="text-base font-bold text-emerald-950 ${lang === 'or' ? 'odia-text' : ''}">${t.scholarTitle}</h2>
-            <p class="text-xs text-emerald-800 mt-1 ${lang === 'or' ? 'odia-text' : ''}">${t.scholarSub}</p>
-            <button onclick="openScholarModal()" class="mt-3 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">
-              ${t.applyScholarBtn}
-            </button>
-          </div>
-
-          <div>
-            <h3 class="text-sm font-bold text-slate-800 mb-2 ${lang === 'or' ? 'odia-text' : ''}">${t.trackScholar}</h3>
-            <div class="space-y-2.5">
-              ${scholarshipApps.map(app => `
-                <div class="bg-white border border-slate-200 rounded-2xl p-3.5">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <span class="text-[10px] font-bold text-slate-400">${app.id}</span>
-                      <h4 class="text-sm font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? app.studentEn : app.studentOr}</h4>
-                      <p class="text-xs text-slate-500">${app.course} • Marks: <span class="font-semibold text-slate-700">${app.marks}</span></p>
-                    </div>
-                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${app.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (app.status === 'Rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800')}">
-                      ${app.status}
-                    </span>
-                  </div>
-                  ${isAdmin ? `
-                    <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-end gap-1.5">
-                      <button onclick="setScholarStatus('${app.id}', 'Approved')" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Approve</button>
-                      <button onclick="setScholarStatus('${app.id}', 'Under Review')" class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Review</button>
-                      <button onclick="setScholarStatus('${app.id}', 'Rejected')" class="bg-red-100 text-red-700 text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Reject</button>
-                    </div>
-                  ` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function setScholarStatus(id, status) {
-      const app = scholarshipApps.find(a => a.id === id);
-      if (app) { app.status = status; renderView(); showToast(`Application ${id} marked as ${status}`); }
-    }
-
-    // --- 5. MATRIMONY VIEW (WITH ADMIN APPROVAL) ---
-    function getMatrimonyHTML() {
-      const t = i18n[lang];
-      const filtered = matrimonyData.filter(p => {
-        if (!isAdmin && !p.verified) return false;
-        return matrimonyFilter === "ALL" || p.type === matrimonyFilter;
-      });
-
-      return `
-        <div class="space-y-3.5 animate-fade">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${t.matrimonyTitle}</h2>
-              <p class="text-[11px] text-slate-500 ${lang === 'or' ? 'odia-text' : ''}">${t.matrimonySub}</p>
-            </div>
-            <button onclick="openBiodataModal()" class="bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs shrink-0 cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.postBiodataBtn}</button>
-          </div>
-
-          <div class="flex gap-2">
-            ${['ALL', 'Bride', 'Groom'].map(f => {
-              const label = f === 'ALL' ? t.allGender : (f === 'Bride' ? t.brides : t.grooms);
-              return `<button onclick="matrimonyFilter='${f}'; renderView()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${matrimonyFilter === f ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'} ${lang === 'or' ? 'odia-text' : ''}">${label}</button>`;
-            }).join('')}
-          </div>
-
-          <div class="bg-rose-50/80 border border-rose-200 rounded-xl px-3 py-2 text-[11px] text-rose-800 flex items-center gap-2 ${lang === 'or' ? 'odia-text' : ''}">
-            <span>🔒</span>
-            <span>${t.privacyNote}</span>
-          </div>
-
-          <div class="space-y-2.5">
-            ${filtered.map(p => `
-              <div class="bg-white border ${p.verified ? 'border-slate-200' : 'border-amber-400 bg-amber-50/40'} rounded-2xl p-3.5 shadow-2xs">
-                <div class="flex items-start justify-between">
-                  <div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${p.type === 'Bride' ? 'bg-pink-100 text-pink-800' : 'bg-indigo-100 text-indigo-800'}">${p.id} • ${p.type}</span>
-                      <span class="text-xs text-slate-500">${p.age} yrs • ${p.height}</span>
-                      ${!p.verified ? `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded-md">${t.pendingBadge}</span>` : ''}
-                    </div>
-                    <h3 class="text-sm font-bold text-slate-900 mt-1 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? p.nameEn : p.nameOr}</h3>
-                    <p class="text-xs text-slate-600 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">🎓 ${lang === 'en' ? p.eduEn : p.eduOr}</p>
-                    <p class="text-xs text-slate-600 ${lang === 'or' ? 'odia-text' : ''}">💼 ${lang === 'en' ? p.jobEn : p.jobOr}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">🏡 ${lang === 'en' ? p.nativeEn : p.nativeOr}</p>
-                  </div>
-                  ${p.verified ? `
-                    <button onclick="toggleInterest('${p.id}')" class="text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer ${p.interested ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-600 text-white'} ${lang === 'or' ? 'odia-text' : ''}">
-                      ${p.interested ? t.interestSent : t.expressInterest}
-                    </button>
-                  ` : ''}
-                </div>
-                ${isAdmin ? `
-                  <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex justify-end gap-2">
-                    ${!p.verified ? `<button onclick="approveBiodata('${p.id}')" class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">✓ ${t.approveBtn}</button>` : ''}
-                    <button onclick="deleteBiodata('${p.id}')" class="bg-red-100 text-red-700 text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">✕ ${t.rejectBtn}</button>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function approveBiodata(id) {
-      const p = matrimonyData.find(x => x.id === id);
-      if (p) { p.verified = true; renderView(); showToast('Biodata verified & live!'); }
-    }
-    function deleteBiodata(id) {
-      const idx = matrimonyData.findIndex(x => x.id === id);
-      if (idx > -1) { matrimonyData.splice(idx, 1); renderView(); showToast('Biodata removed.'); }
-    }
-
-    // --- 6. MEDIATION & DISPUTE RESOLUTION (WITH ADMIN INBOX) ---
-    function getMediationHTML() {
-      const t = i18n[lang];
-      const allCases = Object.values(casesDB);
-
-      return `
-        <div class="space-y-4 animate-fade">
-          <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
-            <div class="flex items-center gap-2 text-amber-300 text-xs font-bold mb-1">
-              <span>🛡️</span>
-              <span>NYAYA & COUNSELING CELL</span>
-            </div>
-            <h2 class="text-base font-bold ${lang === 'or' ? 'odia-text' : ''}">${t.mediationTitle}</h2>
-            <p class="text-xs text-slate-300 mt-1 leading-relaxed ${lang === 'or' ? 'odia-text' : ''}">${t.mediationSub}</p>
-            <button onclick="openMediationModal()" class="mt-3.5 w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">
-              ${t.newCaseBtn}
-            </button>
-          </div>
-
-          ${isAdmin ? `
-            <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">🛡️ Nyaya Committee Inbox (${allCases.length})</h3>
-              </div>
-              ${allCases.map(c => `
-                <div class="bg-white border border-amber-200 rounded-xl p-3 text-xs">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-slate-900">${c.id} • ${c.typeEn}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.resolved ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${c.resolved ? 'Resolved' : 'Open'}</span>
-                  </div>
-                  <p class="text-[11px] text-slate-600 mt-1">Applicant: <span class="font-semibold">${c.applicant || 'Confidential Member'}</span></p>
-                  <p class="text-[11px] text-orange-700 font-medium mt-0.5">${c.statusEn}</p>
-                  <div class="mt-2 flex gap-2">
-                    <button onclick="updateCaseAdmin('${c.id}', false)" class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Schedule Meet</button>
-                    <button onclick="updateCaseAdmin('${c.id}', true)" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Mark Resolved</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 ${lang === 'or' ? 'odia-text' : ''}">
-            ${t.confidentialGuarantee}
-          </div>
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-4">
-            <h3 class="text-sm font-bold text-slate-800 mb-2 ${lang === 'or' ? 'odia-text' : ''}">${t.trackCaseTitle}</h3>
-            <div class="flex gap-2">
-              <input id="case-input" type="text" value="BL-2026-04" placeholder="${t.trackPlaceholder}" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase font-semibold focus:outline-none focus:border-orange-500" />
-              <button onclick="checkCaseStatus()" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.checkBtn}</button>
-            </div>
-            <div id="case-result" class="mt-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-900">BL-2026-04</span>
-                <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">Active</span>
-              </div>
-              <p class="text-xs font-semibold text-orange-700 mt-1 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? casesDB['BL-2026-04'].statusEn : casesDB['BL-2026-04'].statusOr}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? casesDB['BL-2026-04'].mediatorEn : casesDB['BL-2026-04'].mediatorOr}</p>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function updateCaseAdmin(id, resolved) {
-      const c = casesDB[id];
-      if (!c) return;
-      c.resolved = resolved;
-      if (resolved) {
-        c.statusEn = "Resolved Amicably by Nyaya Committee";
-        c.statusOr = "ନ୍ୟାୟ କମିଟି ଦ୍ୱାରା ସଫଳତାର ସହ ସମାଧାନ ହୋଇଛି";
-      } else {
-        c.statusEn = "Mediation Meeting Confirmed for Sunday 11 AM";
-        c.statusOr = "ରବିବାର ସକାଳ ୧୧ଟାରେ ଆଲୋଚନା ସ୍ଥିର ହୋଇଛି";
+                ${isAdmin ? `<button onclick="deleteDoc('balasi_panjika','${doc.id}')" class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">Delete</button>` : ""}
+              </div>`;
+          });
+        } catch (err) {
+          console.warn("Panjika read:", err.message);
+        }
+        html += `</div>`;
+        container.innerHTML = html;
       }
-      renderView();
-      showToast(`Case ${id} updated!`);
-    }
-        // --- 7. BUSINESS DIRECTORY WITH SUBCATEGORIES ---
-    function getBusinessHTML() {
-      const t = i18n[lang];
-      const cities = ["ALL", ...new Set(businessesData.map(b => b.city))];
-      const activeSubOptions = bizCatFilter !== "ALL" && businessTaxonomy[bizCatFilter]
-        ? Object.entries(businessTaxonomy[bizCatFilter].subs)
-        : [];
+      else if (activeSection === "admin" && isAdmin) {
+        let html = `<h2 class="text-base font-bold text-slate-900">🛡️ Committee Admin — Pending Approvals</h2>`;
+        const [memSnap, matSnap] = await Promise.all([
+          db.collection("balasi_members").where("verified", "==", false).get(),
+          db.collection("balasi_matrimony").where("verified", "==", false).get()
+        ]);
 
-      const filtered = businessesData.filter(b => {
-        if (!isAdmin && !b.verified) return false;
-        const catOk = bizCatFilter === "ALL" || b.cat === bizCatFilter;
-        const subOk = bizSubFilter === "ALL" || b.sub === bizSubFilter;
-        const cityOk = bizCityFilter === "ALL" || b.city === bizCityFilter;
-        return catOk && subOk && cityOk;
-      });
-
-      return `
-        <div class="space-y-3.5 animate-fade">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${t.businessTitle}</h2>
-              <p class="text-[11px] text-slate-500 ${lang === 'or' ? 'odia-text' : ''}">${t.businessSub}</p>
-            </div>
-            <button onclick="openBusinessModal()" class="bg-teal-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs shrink-0 cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.addBusinessBtn}</button>
-          </div>
-
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            <button onclick="bizCatFilter='ALL'; bizSubFilter='ALL'; renderView()" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border cursor-pointer ${bizCatFilter==='ALL' ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-600 border-slate-200'} ${lang === 'or' ? 'odia-text' : ''}">${t.allCategories}</button>
-            ${Object.entries(businessTaxonomy).map(([key, val]) => `
-              <button onclick="bizCatFilter='${key}'; bizSubFilter='ALL'; renderView()" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border cursor-pointer ${bizCatFilter===key ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-600 border-slate-200'} ${lang === 'or' ? 'odia-text' : ''}">
-                ${lang === 'en' ? val.labelEn : val.labelOr}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="flex gap-2">
-            ${activeSubOptions.length > 0 ? `
-              <select onchange="bizSubFilter=this.value; renderView()" class="flex-1 bg-teal-50 border border-teal-200 text-teal-900 rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none">
-                <option value="ALL">${t.allSubcategories}</option>
-                ${activeSubOptions.map(([sKey, sVal]) => `<option value="${sKey}" ${bizSubFilter===sKey?'selected':''}>${lang === 'en' ? sVal.en : sVal.or}</option>`).join('')}
-              </select>
-            ` : ''}
-            <select onchange="bizCityFilter=this.value; renderView()" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none ${activeSubOptions.length === 0 ? 'w-full' : ''}">
-              ${cities.map(c => `<option value="${c}" ${bizCityFilter===c?'selected':''}>${c === 'ALL' ? t.allLocations : c}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="space-y-2.5">
-            ${filtered.map(b => {
-              const catObj = businessTaxonomy[b.cat];
-              const subObj = catObj.subs[b.sub];
-              return `
-                <div class="bg-white border ${b.verified ? 'border-slate-200' : 'border-amber-400 bg-amber-50/40'} rounded-2xl p-3.5 shadow-2xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-md ${lang === 'or' ? 'odia-text' : ''}">
-                      ${lang === 'en' ? catObj.labelEn : catObj.labelOr} › ${lang === 'en' ? subObj.en : subObj.or}
-                    </span>
-                    <span class="text-[11px] font-semibold text-slate-500">📍 ${b.city}</span>
-                  </div>
-                  <h3 class="text-sm font-bold text-slate-900 mt-1.5 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? b.nameEn : b.nameOr}</h3>
-                  <p class="text-xs text-slate-600 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">👤 ${lang === 'en' ? b.ownerEn : b.ownerOr}</p>
-                  <div class="mt-2 bg-amber-50/80 border border-amber-200/80 rounded-xl px-2.5 py-1.5 text-[11px] text-amber-900 ${lang === 'or' ? 'odia-text' : ''}">
-                    🎁 ${lang === 'en' ? b.offerEn : b.offerOr}
-                  </div>
-                  <div class="mt-3 flex gap-2">
-                    <a href="tel:${b.phone}" class="flex-1 text-center bg-slate-900 text-white text-xs font-bold py-2 rounded-xl ${lang === 'or' ? 'odia-text' : ''}">📞 ${t.callNow}</a>
-                    <a href="https://wa.me/91${b.phone}" target="_blank" class="flex-1 text-center bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl ${lang === 'or' ? 'odia-text' : ''}">💬 ${t.whatsappNow}</a>
-                  </div>
-                  ${isAdmin ? `
-                    <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex justify-end gap-2">
-                      ${!b.verified ? `<button onclick="approveBiz('${b.id}')" class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">✓ ${t.approveBtn}</button>` : ''}
-                      <button onclick="deleteBiz('${b.id}')" class="bg-red-100 text-red-700 text-[11px] font-bold px-3 py-1 rounded-lg cursor-pointer">✕ ${t.rejectBtn}</button>
-                    </div>
-                  ` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function approveBiz(id) {
-      const b = businessesData.find(x => x.id === id);
-      if (b) { b.verified = true; renderView(); showToast('Business approved!'); }
-    }
-    function deleteBiz(id) {
-      const idx = businessesData.findIndex(x => x.id === id);
-      if (idx > -1) { businessesData.splice(idx, 1); renderView(); showToast('Business removed.'); }
-    }
-
-    // --- 8. ODIA CALENDAR & PANJIKA ---
-    function getCalendarHTML() {
-      const t = i18n[lang];
-      const daysOfWeek = lang === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['ରବି','ସୋମ','ମଙ୍ଗଳ','ବୁଧ','ଗୁରୁ','ଶୁକ୍ର','ଶନି'];
-      const blanks = [0, 1];
-      const days = Array.from({ length: 31 }, (_, i) => i + 1);
-      const info = dec2026Panjika[selectedCalDate] || {
-        tithiEn: `Margasira / Pausha Day ${selectedCalDate}`,
-        tithiOr: `ମାର୍ଗଶିର / ପୌଷ ତାରିଖ ${selectedCalDate}`,
-        noteEn: "Regular Auspicious Day",
-        noteOr: "ସାଧାରଣ ଶୁଭ ଦିବସ",
-        rahu: "12:00 PM - 01:30 PM",
-        muhurta: "08:30 AM - 11:00 AM"
-      };
-
-      return `
-        <div class="space-y-4 animate-fade">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${t.calendarTitle}</h2>
-            <p class="text-xs text-slate-500 ${lang === 'or' ? 'odia-text' : ''}">${t.calendarSub}</p>
-          </div>
-
-          <div class="bg-gradient-to-br from-amber-600 to-orange-700 text-white rounded-2xl p-4 shadow-md">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
-                ${selectedCalDate} DEC 2026 • ${lang === 'en' ? 'MARGASIRA - PAUSHA' : 'ମାର୍ଗଶିର - ପୌଷ'}
-              </span>
-              <span class="text-lg">🪔</span>
-            </div>
-            <h3 class="text-base font-bold mt-2 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? info.tithiEn : info.tithiOr}</h3>
-            <p class="text-xs text-amber-100 mt-0.5 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? info.noteEn : info.noteOr}</p>
-            <div class="mt-3 pt-3 border-t border-white/20 grid grid-cols-2 gap-2 text-[11px]">
+        html += `<div class="space-y-2"><h3 class="text-xs font-bold uppercase text-slate-500">Pending Members (${memSnap.size})</h3>`;
+        memSnap.forEach(doc => {
+          const d = doc.data();
+          html += `
+            <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
               <div>
-                <span class="text-amber-200 block">${lang === 'en' ? 'Subha Muhurta' : 'ଶୁଭ ମୁହୂର୍ତ୍ତ'}</span>
-                <span class="font-bold">${info.muhurta}</span>
+                <p class="text-xs font-bold">${escapeHtml(d.name)} &bull; ${escapeHtml(d.village || "")}</p>
+                <p class="text-[11px] text-slate-500">📞 ${escapeHtml(d.phone || "")}</p>
               </div>
+              <div class="flex gap-1.5">
+                <button onclick="approveDoc('balasi_members','${doc.id}')" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Approve</button>
+                <button onclick="deleteDoc('balasi_members','${doc.id}')" class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Delete</button>
+              </div>
+            </div>`;
+        });
+        html += `</div>`;
+
+        html += `<div class="space-y-2 mt-4"><h3 class="text-xs font-bold uppercase text-slate-500">Pending Matrimony (${matSnap.size})</h3>`;
+        matSnap.forEach(doc => {
+          const d = doc.data();
+          html += `
+            <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
               <div>
-                <span class="text-amber-200 block">${lang === 'en' ? 'Rahu Kala' : 'ରାହୁ କାଳ'}</span>
-                <span class="font-bold">${info.rahu}</span>
+                <p class="text-xs font-bold">${escapeHtml(d.name)} (${escapeHtml(d.age || "")})</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(d.education || "")} &bull; ${escapeHtml(d.phone || "")}</p>
               </div>
-            </div>
-          </div>
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-sm font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? 'December 2026' : 'ଡିସେମ୍ବର ୨୦୨୬ (ମାର୍ଗଶିର-ପୌଷ)'}</span>
-              <div class="flex gap-2 text-[10px] font-semibold">
-                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-orange-500 inline-block"></i>${lang==='en'?'Parva':'ପର୍ବ'}</span>
-                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-rose-500 inline-block"></i>${lang==='en'?'Bibaha':'ବିବାହ'}</span>
-                <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>${lang==='en'?'Ekadashi':'ଏକାଦଶୀ'}</span>
+              <div class="flex gap-1.5">
+                <button onclick="approveDoc('balasi_matrimony','${doc.id}')" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Approve</button>
+                <button onclick="deleteDoc('balasi_matrimony','${doc.id}')" class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">Delete</button>
               </div>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
-              ${daysOfWeek.map((d, idx) => `<div class="text-[11px] font-bold ${idx===0?'text-red-600':'text-slate-500'} ${lang==='or'?'odia-text':''}">${d}</div>`).join('')}
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 text-center">
-              ${blanks.map(() => `<div></div>`).join('')}
-              ${days.map(d => {
-                const special = dec2026Panjika[d];
-                const isSel = selectedCalDate === d;
-                let dotColor = "";
-                if (special?.tag === "festival" || special?.tag === "holiday") dotColor = "bg-orange-500";
-                else if (special?.tag === "marriage") dotColor = "bg-rose-500";
-                else if (special?.tag === "ekadashi") dotColor = "bg-emerald-500";
-
-                return `
-                  <button onclick="selectedCalDate=${d}; renderView()" class="h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition cursor-pointer relative ${isSel ? 'bg-orange-600 text-white shadow-xs' : 'hover:bg-orange-50 text-slate-800'}">
-                    <span>${d}</span>
-                    ${dotColor ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSel ? 'bg-white' : dotColor}"></span>` : ''}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-    // --- 9. DAILY ODIA NEWS (ADMIN POST/DELETE) ---
-    function getNewsHTML() {
-      const t = i18n[lang];
-      const cats = [
-        { key: "ALL", en: "All", or: "ସମସ୍ତ" },
-        { key: "Odisha", en: "Odisha", or: "ଓଡ଼ିଶା" },
-        { key: "Community", en: "Balasi", or: "ବଳାସି ସମାଜ" },
-        { key: "Education", en: "Education", or: "ଶିକ୍ଷା ଓ ନିଯୁକ୍ତି" },
-        { key: "Agriculture", en: "Agri", or: "କୃଷି" }
-      ];
-      const filtered = newsData.filter(n => newsCatFilter === "ALL" || n.cat === newsCatFilter);
-
-      return `
-        <div class="space-y-3.5 animate-fade">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 ${lang === 'or' ? 'odia-text' : ''}">${t.newsTitle}</h2>
-              <p class="text-[11px] text-slate-500 ${lang === 'or' ? 'odia-text' : ''}">${t.newsSub}</p>
-            </div>
-            ${isAdmin
-              ? `<button onclick="openNewsModal()" class="bg-red-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs shrink-0 cursor-pointer ${lang === 'or' ? 'odia-text' : ''}">${t.addNewsBtn}</button>`
-              : `<span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-1 rounded-lg shrink-0">🔒 Editorial</span>`
-            }
-          </div>
-
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            ${cats.map(c => `
-              <button onclick="newsCatFilter='${c.key}'; renderView()" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border cursor-pointer ${newsCatFilter===c.key ? 'bg-red-600 text-white border-red-600' : 'bg-white text-slate-600 border-slate-200'} ${lang === 'or' ? 'odia-text' : ''}">
-                ${lang === 'en' ? c.en : c.or}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="space-y-3">
-            ${filtered.map(n => `
-              <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-                <div class="flex items-center justify-between text-[11px] mb-1.5">
-                  <span class="font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded-md">${n.cat}</span>
-                  <div class="flex items-center gap-2">
-                    <span class="text-slate-400 ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? n.timeEn : n.timeOr}</span>
-                    ${isAdmin ? `<button onclick="deleteNews('${n.id}')" class="text-red-600 font-bold cursor-pointer">✕</button>` : ''}
-                  </div>
-                </div>
-                <h3 class="text-sm font-bold text-slate-900 leading-snug ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? n.titleEn : n.titleOr}</h3>
-                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed ${lang === 'or' ? 'odia-text' : ''}">${lang === 'en' ? n.summaryEn : n.summaryOr}</p>
-              </article>
-            `).join('')}
-          </div>
-
-          <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3.5">
-            <h4 class="text-xs font-bold text-slate-700 mb-2 ${lang === 'or' ? 'odia-text' : ''}">🌐 ${t.portalsTitle}</h4>
-            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-              <a href="https://sambad.in" target="_blank" class="bg-white border border-slate-200 rounded-xl py-2 px-3 text-center text-slate-800 hover:border-orange-400">Sambad (ସମ୍ବାଦ) ↗</a>
-              <a href="https://samajaepaper.in" target="_blank" class="bg-white border border-slate-200 rounded-xl py-2 px-3 text-center text-slate-800 hover:border-orange-400">The Samaja (ସମାଜ) ↗</a>
-              <a href="https://www.dharitri.com" target="_blank" class="bg-white border border-slate-200 rounded-xl py-2 px-3 text-center text-slate-800 hover:border-orange-400">Dharitri (ଧରିତ୍ରୀ) ↗</a>
-              <a href="https://odishatv.in" target="_blank" class="bg-white border border-slate-200 rounded-xl py-2 px-3 text-center text-slate-800 hover:border-orange-400">OTV News (ଓଟିଭି) ↗</a>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function deleteNews(id) {
-      const idx = newsData.findIndex(x => x.id === id);
-      if (idx > -1) { newsData.splice(idx, 1); renderView(); showToast('News item deleted.'); }
-    }
-
-    // --- INTERACTIVE ACTIONS & MODALS ---
-    function toggleRSVP(id) {
-      const ev = eventsData.find(e => e.id === id);
-      if (ev) {
-        ev.rsvped = !ev.rsvped;
-        ev.count += ev.rsvped ? 1 : -1;
-        renderView();
-        showToast(ev.rsvped ? (lang === 'en' ? 'RSVP Confirmed!' : 'ଉପସ୍ଥିତି ପଞ୍ଜୀକୃତ ହେଲା!') : (lang === 'en' ? 'RSVP Cancelled' : 'ବାତିଲ୍ କରାଗଲା'));
+            </div>`;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
       }
     }
 
-    function toggleInterest(id) {
-      const p = matrimonyData.find(m => m.id === id);
-      if (p) {
-        p.interested = !p.interested;
-        renderView();
-        showToast(p.interested ? (lang === 'en' ? 'Proposal interest sent to family!' : 'ପରିବାରକୁ ପ୍ରସ୍ତାବ ପଠାଗଲା!') : 'Removed');
+    function openSimplePostModal(collection, label) {
+      if (!isAdmin) return;
+      openModal(`
+        <h3 class="text-base font-bold mb-3">Add ${escapeHtml(label)}</h3>
+        <form onsubmit="submitSimplePost(event, '${collection}')" class="space-y-2.5 text-xs">
+          <input required id="post-title" placeholder="Title" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input id="post-date" type="date" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input id="post-location" placeholder="Location / Category (optional)" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input id="post-phone" placeholder="Contact Phone (optional)" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <textarea id="post-detail" rows="3" placeholder="Details..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="flex-1 bg-orange-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Publish</button>
+            <button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 font-bold py-2.5 rounded-xl cursor-pointer">Cancel</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function submitSimplePost(e, collection) {
+      e.preventDefault();
+      try {
+        await db.collection(collection).add({
+          title: document.getElementById("post-title").value.trim(),
+          date: document.getElementById("post-date").value,
+          location: document.getElementById("post-location").value.trim(),
+          phone: document.getElementById("post-phone").value.trim(),
+          detail: document.getElementById("post-detail").value.trim(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        closeModal();
+        showToast("Published successfully!");
+        renderSection();
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
-    function checkCaseStatus() {
-      const val = document.getElementById('case-input').value.trim().toUpperCase();
-      const box = document.getElementById('case-result');
-      const found = casesDB[val];
-      if (found) {
-        box.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-900">${found.id}</span>
-            <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">${found.resolved ? 'Resolved' : 'Active'}</span>
-          </div>
-          <p class="text-xs font-semibold text-orange-700 mt-1">${lang === 'en' ? found.statusEn : found.statusOr}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${lang === 'en' ? found.mediatorEn : found.mediatorOr}</p>
-        `;
-      } else {
-        box.innerHTML = `<p class="text-xs text-red-600 font-medium">No active case found for "${val}".</p>`;
+    async function approveDoc(collection, id) {
+      try {
+        await db.collection(collection).doc(id).update({ verified: true });
+        showToast("Approved!");
+        renderSection();
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
-    function openModal(html) {
-      const overlay = document.getElementById('modal-overlay');
-      document.getElementById('modal-box').innerHTML = html;
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
+    async function deleteDoc(collection, id) {
+      try {
+        await db.collection(collection).doc(id).delete();
+        showToast("Deleted.");
+        renderSection();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
-
-    function closeModal() {
-      const overlay = document.getElementById('modal-overlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    }
-
-    function openMemberModal() {
+    function openAddMemberModal() {
+      if (!requireUserLogin("register as a member")) return;
       openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">${lang === 'en' ? 'Register Community Member' : 'ନୂଆ ସଦସ୍ୟ ପଞ୍ଜୀକରଣ'}</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitMember(event)" class="space-y-3 text-xs">
-          <input required id="m-name" placeholder="Full Name (e.g., Sahu, Pradhan, Beheruka, Behera, Sahoo)" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="m-village" placeholder="Native Village & Block" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <div class="grid grid-cols-2 gap-2">
-            <input required id="m-city" placeholder="Current City" class="border border-slate-200 rounded-xl p-2.5" />
-            <select id="m-blood" class="border border-slate-200 rounded-xl p-2.5 font-semibold">
-              ${['O+','B+','A+','AB+','O-','B-','A-','AB-'].map(b => `<option>${b}</option>`).join('')}
-            </select>
+        <h3 class="text-base font-bold mb-3">Register Member</h3>
+        <form onsubmit="submitMember(event)" class="space-y-2.5 text-xs">
+          <input required id="mem-name" placeholder="Full Name" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input required id="mem-village" placeholder="Village / Town" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input required id="mem-phone" type="tel" placeholder="Mobile Number" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="flex-1 bg-orange-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit</button>
+            <button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 font-bold py-2.5 rounded-xl cursor-pointer">Cancel</button>
           </div>
-          <input required id="m-job" placeholder="Profession / Occupation" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <button type="submit" class="w-full bg-orange-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit for Verification</button>
         </form>
       `);
     }
 
-    function submitMember(e) {
+    async function submitMember(e) {
       e.preventDefault();
-      const name = document.getElementById('m-name').value;
-      membersData.unshift({
-        id: Date.now(),
-        nameEn: name, nameOr: name,
-        villageEn: document.getElementById('m-village').value,
-        villageOr: document.getElementById('m-village').value,
-        city: document.getElementById('m-city').value,
-        jobEn: document.getElementById('m-job').value,
-        jobOr: document.getElementById('m-job').value,
-        blood: document.getElementById('m-blood').value,
-        family: 4,
-        verified: isAdmin
-      });
-      closeModal();
-      switchTab('members');
-      showToast(isAdmin ? 'Member registered & verified!' : 'Submitted! Visible once Committee approves.');
+      try {
+        await db.collection("balasi_members").add({
+          name: document.getElementById("mem-name").value.trim(),
+          village: document.getElementById("mem-village").value.trim(),
+          phone: document.getElementById("mem-phone").value.trim(),
+          ownerUid: currentUser.uid,
+          verified: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        closeModal();
+        showToast("Submitted for committee verification!");
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
-    function openEventModal() {
+    function openAddMatrimonyModal() {
+      if (!requireUserLogin("submit a biodata")) return;
       openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">Post Official Event</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitEvent(event)" class="space-y-3 text-xs">
-          <input required id="e-title" placeholder="Event Title" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="e-date" placeholder="Date & Time (e.g., 15 Feb 2027 • 10 AM)" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="e-loc" placeholder="Venue / Location" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <textarea required id="e-desc" placeholder="Event Details..." rows="3" class="w-full border border-slate-200 rounded-xl p-2.5"></textarea>
-          <button type="submit" class="w-full bg-orange-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Publish Event</button>
-        </form>
-      `);
-    }
-
-    function submitEvent(e) {
-      e.preventDefault();
-      const title = document.getElementById('e-title').value;
-      const date = document.getElementById('e-date').value;
-      const loc = document.getElementById('e-loc').value;
-      const desc = document.getElementById('e-desc').value;
-      eventsData.unshift({ id: Date.now(), titleEn: title, titleOr: title, dateEn: date, dateOr: date, locEn: loc, locOr: loc, descEn: desc, descOr: desc, rsvped: true, count: 1 });
-      closeModal();
-      switchTab('events');
-      showToast('Official event published!');
-    }
-    function openScholarModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">Scholarship Application</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitScholar(event)" class="space-y-3 text-xs">
-          <input required id="s-name" placeholder="Student Full Name" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="s-course" placeholder="Class / Degree (e.g., +2 Science, B.Tech)" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="s-marks" placeholder="Last Exam Percentage (e.g., 89.5%)" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <button type="submit" class="w-full bg-emerald-700 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit Application</button>
-        </form>
-      `);
-    }
-
-    function submitScholar(e) {
-      e.preventDefault();
-      const name = document.getElementById('s-name').value;
-      scholarshipApps.unshift({ id: "SCH-" + Math.floor(100 + Math.random()*899), studentEn: name, studentOr: name, course: document.getElementById('s-course').value, marks: document.getElementById('s-marks').value, status: "Under Review" });
-      closeModal();
-      switchTab('scholar');
-      showToast('Scholarship application submitted!');
-    }
-
-    function openBiodataModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">Add Matrimony Biodata</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitBiodata(event)" class="space-y-3 text-xs">
-          <select id="b-type" class="w-full border border-slate-200 rounded-xl p-2.5 font-semibold">
-            <option value="Bride">Bride (କନ୍ୟା)</option>
-            <option value="Groom">Groom (ବର)</option>
-          </select>
-          <input required id="b-name" placeholder="Initials & Surname (e.g., S. Pradhan)" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <div class="grid grid-cols-2 gap-2">
-            <input required id="b-age" type="number" placeholder="Age" class="border border-slate-200 rounded-xl p-2.5" />
-            <input required id="b-height" placeholder="Height (e.g., 5'6&quot;)" class="border border-slate-200 rounded-xl p-2.5" />
+        <h3 class="text-base font-bold mb-3">Submit Matrimony Biodata</h3>
+        <form onsubmit="submitMatrimony(event)" class="space-y-2.5 text-xs">
+          <input required id="mat-name" placeholder="Candidate Name" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input required id="mat-age" type="number" placeholder="Age" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input required id="mat-edu" placeholder="Education / Profession" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input required id="mat-village" placeholder="Village / City" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <input required id="mat-phone" type="tel" placeholder="Contact Number" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="flex-1 bg-orange-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit</button>
+            <button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 font-bold py-2.5 rounded-xl cursor-pointer">Cancel</button>
           </div>
-          <input required id="b-edu" placeholder="Highest Qualification" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="b-job" placeholder="Occupation & City" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="b-native" placeholder="Native District" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <button type="submit" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit for Verification</button>
         </form>
       `);
     }
 
-    function submitBiodata(e) {
+    async function submitMatrimony(e) {
       e.preventDefault();
-      const name = document.getElementById('b-name').value;
-      const edu = document.getElementById('b-edu').value;
-      const job = document.getElementById('b-job').value;
-      const native = document.getElementById('b-native').value;
-      matrimonyData.unshift({
-        id: "BM-" + Math.floor(420 + Math.random()*500),
-        type: document.getElementById('b-type').value,
-        nameEn: name, nameOr: name,
-        age: document.getElementById('b-age').value,
-        height: document.getElementById('b-height').value,
-        eduEn: edu, eduOr: edu,
-        jobEn: job, jobOr: job,
-        nativeEn: native, nativeOr: native,
-        interested: false,
-        verified: isAdmin
-      });
-      closeModal();
-      switchTab('matrimony');
-      showToast(isAdmin ? 'Biodata published!' : 'Biodata sent for Committee verification!');
+      try {
+        await db.collection("balasi_matrimony").add({
+          name: document.getElementById("mat-name").value.trim(),
+          age: document.getElementById("mat-age").value.trim(),
+          education: document.getElementById("mat-edu").value.trim(),
+          village: document.getElementById("mat-village").value.trim(),
+          phone: document.getElementById("mat-phone").value.trim(),
+          ownerUid: currentUser.uid,
+          verified: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        closeModal();
+        showToast("Biodata submitted for approval!");
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
-    function openMediationModal() {
+    function openAddCaseModal() {
+      if (!requireUserLogin("file a mediation case")) return;
       openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">Confidential Mediation Request</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitMediation(event)" class="space-y-3 text-xs">
-          <select id="med-type" class="w-full border border-slate-200 rounded-xl p-2.5 font-semibold">
-            <option>Marital Counseling & Resolution</option>
-            <option>Family / Property Mediation</option>
-            <option>Elder Support & Guidance</option>
-          </select>
-          <input required id="med-name" placeholder="Your Name & Phone Number" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <textarea required id="med-desc" rows="3" placeholder="Briefly describe the issue (100% confidential)..." class="w-full border border-slate-200 rounded-xl p-2.5"></textarea>
-          <button type="submit" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit Privately</button>
-        </form>
-      `);
-    }
-
-    function submitMediation(e) {
-      e.preventDefault();
-      const newId = "BL-2026-" + Math.floor(10 + Math.random()*89);
-      const type = document.getElementById('med-type').value;
-      const applicant = document.getElementById('med-name').value;
-      casesDB[newId] = {
-        id: newId,
-        applicant: applicant,
-        typeEn: type, typeOr: type,
-        statusEn: "Received by Nyaya Committee • Callback within 24 hrs",
-        statusOr: "ନ୍ୟାୟ କମିଟି ଦ୍ୱାରା ଗ୍ରହଣ କରାଯାଇଛି • ୨୪ ଘଣ୍ଟା ମଧ୍ୟରେ ଯୋଗାଯୋଗ କରାଯିବ",
-        mediatorEn: "Confidential Review Pending",
-        mediatorOr: "ଗୋପନୀୟ ସମୀକ୍ଷା ଚାଲିଛି",
-        resolved: false
-      };
-      closeModal();
-      document.getElementById('case-input').value = newId;
-      checkCaseStatus();
-      showToast(`Case ${newId} created privately!`);
-    }
-
-    function updateModalSubcategories() {
-      const cat = document.getElementById('biz-cat').value;
-      const subSelect = document.getElementById('biz-sub');
-      const subs = businessTaxonomy[cat].subs;
-      subSelect.innerHTML = Object.entries(subs).map(([k, v]) => `<option value="${k}">${v.en} (${v.or})</option>`).join('');
-    }
-
-    function openBusinessModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">List Your Business</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitBusiness(event)" class="space-y-3 text-xs">
-          <input required id="biz-name" placeholder="Shop / Business Name" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <input required id="biz-owner" placeholder="Owner Full Name" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <select id="biz-cat" onchange="updateModalSubcategories()" class="w-full border border-slate-200 rounded-xl p-2.5 font-semibold">
-            ${Object.entries(businessTaxonomy).map(([k, v]) => `<option value="${k}">${v.labelEn} (${v.labelOr})</option>`).join('')}
-          </select>
-          <select id="biz-sub" class="w-full border border-slate-200 rounded-xl p-2.5 font-semibold"></select>
-          <div class="grid grid-cols-2 gap-2">
-            <input required id="biz-city" placeholder="City / Town" class="border border-slate-200 rounded-xl p-2.5" />
-            <input required id="biz-phone" type="tel" placeholder="10-digit Mobile" class="border border-slate-200 rounded-xl p-2.5" />
+        <h3 class="text-base font-bold mb-3">File Nyaya Mediation Case</h3>
+        <form onsubmit="submitCase(event)" class="space-y-2.5 text-xs">
+          <input required id="case-title" placeholder="Short Title" class="w-full border border-slate-300 rounded-xl p-2.5" />
+          <textarea required id="case-details" rows="4" placeholder="Confidential details..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+          <div class="flex gap-2 pt-1">
+            <button type="submit" class="flex-1 bg-orange-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit</button>
+            <button type="button" onclick="closeModal()" class="flex-1 bg-slate-100 font-bold py-2.5 rounded-xl cursor-pointer">Cancel</button>
           </div>
-          <input id="biz-offer" placeholder="Special Discount/Offer for Balasi Members" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <button type="submit" class="w-full bg-teal-700 text-white font-bold py-2.5 rounded-xl cursor-pointer">Submit Listing</button>
-        </form>
-      `);
-      updateModalSubcategories();
-    }
-
-    function submitBusiness(e) {
-      e.preventDefault();
-      const name = document.getElementById('biz-name').value;
-      const owner = document.getElementById('biz-owner').value;
-      const offer = document.getElementById('biz-offer').value || "Special community priority service.";
-      businessesData.unshift({
-        id: "BIZ-" + Date.now(),
-        nameEn: name, nameOr: name,
-        ownerEn: owner, ownerOr: owner,
-        cat: document.getElementById('biz-cat').value,
-        sub: document.getElementById('biz-sub').value,
-        city: document.getElementById('biz-city').value,
-        phone: document.getElementById('biz-phone').value,
-        offerEn: offer, offerOr: offer,
-        verified: isAdmin
-      });
-      closeModal();
-      switchTab('business');
-      showToast(isAdmin ? 'Business listed!' : 'Submitted for Admin approval!');
-    }
-
-    function openNewsModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-slate-900">Post Official News Bulletin</h3>
-          <button onclick="closeModal()" class="text-slate-400 text-xl font-bold cursor-pointer">&times;</button>
-        </div>
-        <form onsubmit="submitNews(event)" class="space-y-3 text-xs">
-          <select id="n-cat" class="w-full border border-slate-200 rounded-xl p-2.5 font-semibold">
-            <option value="Community">Balasi Community (ବଳାସି ସମାଜ)</option>
-            <option value="Odisha">Odisha News (ଓଡ଼ିଶା ଖବର)</option>
-            <option value="Education">Education & Jobs (ଶିକ୍ଷା ଓ ନିଯୁକ୍ତି)</option>
-            <option value="Agriculture">Agriculture (କୃଷି ସମ୍ବାଦ)</option>
-          </select>
-          <input required id="n-title" placeholder="News Headline (English or ଓଡ଼ିଆ)" class="w-full border border-slate-200 rounded-xl p-2.5" />
-          <textarea required id="n-summary" rows="3" placeholder="News Summary..." class="w-full border border-slate-200 rounded-xl p-2.5"></textarea>
-          <button type="submit" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl cursor-pointer">Publish News</button>
         </form>
       `);
     }
 
-    function submitNews(e) {
+    async function submitCase(e) {
       e.preventDefault();
-      const title = document.getElementById('n-title').value;
-      const summary = document.getElementById('n-summary').value;
-      newsData.unshift({
-        id: "NW-" + Date.now(),
-        cat: document.getElementById('n-cat').value,
-        timeEn: "Just now",
-        timeOr: "ଏଇକ୍ଷଣି",
-        titleEn: title, titleOr: title,
-        summaryEn: summary, summaryOr: summary
-      });
-      closeModal();
-      switchTab('news');
-      showToast('News bulletin published!');
+      try {
+        await db.collection("balasi_cases").add({
+          title: document.getElementById("case-title").value.trim(),
+          details: document.getElementById("case-details").value.trim(),
+          ownerUid: currentUser.uid,
+          resolved: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        closeModal();
+        showToast("Confidential case submitted.");
+        renderSection();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
-    // Initialize
-    renderNav();
-    renderView();
+    // Auth State Listener
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      isAdmin = await checkAdminStatus(user);
+      renderHeaderAuth();
+      renderSection();
+    });
   </script>
+
+  <!-- Required for Firebase Phone OTP reCAPTCHA -->
+  <div id="recaptcha-container"></div>
 </body>
 </html>
